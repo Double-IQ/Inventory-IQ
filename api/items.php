@@ -16,7 +16,7 @@ if ($method === 'GET') {
       WHERE i.archived_at IS NULL";
     $params = [];
     if ($q !== '') {
-        $sql .= " AND (i.name LIKE ? OR i.brand LIKE ? OR i.model LIKE ? OR i.serial_number LIKE ? OR i.barcode LIKE ?)";
+        $sql .= " AND (i.name LIKE ? ESCAPE '\\\\' OR i.brand LIKE ? ESCAPE '\\\\' OR i.model LIKE ? ESCAPE '\\\\' OR i.serial_number LIKE ? ESCAPE '\\\\' OR i.barcode LIKE ? ESCAPE '\\\\')";
         $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
         $params = array_fill(0, 5, $like);
     }
