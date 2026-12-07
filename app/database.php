@@ -36,6 +36,22 @@ function inventory_iq_database(): PDO
     }
     $inventoryIqPdo->exec($schema);
 
+    // Add stable QR identities to existing physical locations without resetting user data.
+    $locationColumns = $inventoryIqPdo->query('PRAGMA table_info(locations)')->fetchAll();
+    $hasUuid = false;
+    foreach ($locationColumns as $column) {
+        if (($column['name'] ?? '') === 'uuid') { $hasUuid = true; break; }
+    }
+    if (!$hasUuid) {
+        $inventoryIqPdo->exec('ALTER TABLE locations ADD COLUMN uuid TEXT NULL');
+    }
+    $inventoryIqPdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_locations_uuid ON locations(uuid) WHERE uuid IS NOT NULL');
+    $missingUuids = $inventoryIqPdo->query('SELECT id FROM locations WHERE uuid IS NULL OR uuid = ""')->fetchAll(PDO::FETCH_COLUMN);
+    $assignUuid = $inventoryIqPdo->prepare('UPDATE locations SET uuid=? WHERE id=? AND (uuid IS NULL OR uuid = "")');
+    foreach ($missingUuids as $locationId) {
+        $assignUuid->execute([bin2hex(random_bytes(16)), (int)$locationId]);
+    }
+
     return $inventoryIqPdo;
 }
 
