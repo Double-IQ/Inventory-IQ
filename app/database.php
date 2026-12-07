@@ -3,8 +3,9 @@ declare(strict_types=1);
 
 /**
  * Inventory-IQ database connection.
- * Set INVENTORY_IQ_DATA_DIR to a directory outside the public web root
- * where possible. The default storage directory is protected by .htaccess.
+ * Prefer an explicit INVENTORY_IQ_DATA_DIR. On this cPanel deployment,
+ * use the pre-created private directory outside the document root. The
+ * in-app storage directory remains the portable fallback.
  */
 function inventory_iq_database(): PDO
 {
@@ -13,7 +14,20 @@ function inventory_iq_database(): PDO
         return $inventoryIqPdo;
     }
 
-    $dataDirectory = getenv('INVENTORY_IQ_DATA_DIR') ?: dirname(__DIR__) . '/storage';
+    $configuredDirectory = getenv('INVENTORY_IQ_DATA_DIR');
+    $privateDirectory = '/home/bicheveb/inventory-iq-data';
+
+    if (is_string($configuredDirectory) && trim($configuredDirectory) !== '') {
+        $dataDirectory = trim($configuredDirectory);
+    } elseif (is_dir($privateDirectory)) {
+        $dataDirectory = $privateDirectory;
+    } else {
+        $dataDirectory = dirname(__DIR__) . '/storage';
+    }
+
+    if (is_dir($privateDirectory) && $dataDirectory === $privateDirectory && !is_writable($privateDirectory)) {
+        throw new RuntimeException('The private Inventory-IQ data directory exists but is not writable by PHP. Check its cPanel permissions.');
+    }
     if (!is_dir($dataDirectory) && !mkdir($dataDirectory, 0770, true) && !is_dir($dataDirectory)) {
         throw new RuntimeException('Unable to create the Inventory-IQ data directory.');
     }
