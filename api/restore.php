@@ -147,10 +147,25 @@ try {
     $removeTree($workspace);
     iq_json(['ok' => true, 'message' => 'Inventory-IQ was restored successfully. Reload the app to use the restored inventory.']);
 } catch (Throwable $error) {
-    if ($newUploadsInstalled && is_dir($uploadsPath)) @rename($uploadsPath, $workspace . DIRECTORY_SEPARATOR . 'failed-uploads');
-    if ($newDatabaseInstalled && is_file($databasePath)) @unlink($databasePath);
-    if ($oldDatabaseMoved && is_file($oldDatabase)) @rename($oldDatabase, $databasePath);
-    if ($oldUploadsMoved && is_dir($oldUploads)) @rename($oldUploads, $uploadsPath);
-    foreach ($sidecars as $source => $destination) if (is_file($destination)) @rename($destination, $source);
-    if (!headers_sent()) iq_json(['error' => 'Restore was stopped and the previous data was retained. ' . $error->getMessage()], 422);
+    $rollbackOk = true;
+    if ($newUploadsInstalled && is_dir($uploadsPath) && !@rename($uploadsPath, $workspace . DIRECTORY_SEPARATOR . 'failed-uploads')) $rollbackOk = false;
+    if ($newDatabaseInstalled && is_file($databasePath) && !@unlink($databasePath)) $rollbackOk = false;
+    if ($oldDatabaseMoved && is_file($oldDatabase) && !@rename($oldDatabase, $databasePath)) $rollbackOk = false;
+    if ($oldUploadsMoved && is_dir($oldUploads) && !@rename($oldUploads, $uploadsPath)) $rollbackOk = false;
+    foreach ($sidecars as $source => $destination) {
+        if (is_file($destination) && !@rename($destination, $source)) $rollbackOk = false;
+    }
+    if ($rollbackOk) {
+        $removeTree = static function (string $path): void {
+            if (!is_dir($path)) { if (is_file($path)) @unlink($path); return; }
+            $iterator = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($path, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
+            foreach ($iterator as $child) $child->isDir() ? @rmdir($child->getPathname()) : @unlink($child->getPathname());
+            @rmdir($path);
+        };
+        $removeTree($workspace);
+        $message = 'Restore was stopped and the previous data was restored. ' . $error->getMessage();
+    } else {
+        $message = 'Restore encountered an error and automatic rollback was incomplete. Do not delete the protected restore workspace: ' . $workspace . '. Contact your hosting administrator before further changes.';
+    }
+    if (!headers_sent()) iq_json(['error' => $message], 422);
 }
