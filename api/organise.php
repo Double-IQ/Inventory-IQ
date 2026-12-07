@@ -30,6 +30,9 @@ if ($parent !== null) {
     $check->execute([$parent]);
     if (!$check->fetchColumn()) iq_json(['error'=>'The selected parent no longer exists.'],422);
 }
+$duplicate = $db->prepare("SELECT id FROM {$table} WHERE name=? AND ((parent_id IS NULL AND ? IS NULL) OR parent_id=?) LIMIT 1");
+$duplicate->execute([$name, $parent, $parent]);
+if ($duplicate->fetchColumn()) iq_json(['error'=>'An entry with that name already exists at this level.'],409);
 if ($kind === 'categories') {
     $stmt=$db->prepare('INSERT INTO categories(parent_id,name,icon) VALUES(?,?,?)');
     $stmt->execute([$parent,$name,iq_text($data['icon']??null,30)]);
