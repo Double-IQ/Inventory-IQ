@@ -103,7 +103,10 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Delete attached documents and record item event history.
 - [ ] **Needs testing:** upload/download/delete, MIME validation, storage permissions and mobile usability on PHP 8.4/cPanel.
 - [ ] **Planned:** document previews and multi-file upload.
-- [ ] Warranty overview and expiry reminders.
+- [x] Warranty centre overview for all dated active inventory warranties, with active / expiring-within-30-days / expired counts and filters.
+- [x] Warranty status, end date and days remaining/overdue shown per item; edit action opens the linked item record.
+- [ ] **Needs testing:** verify date-boundary behaviour, timezone expectations and warranty list/edit flows on PHP/SQLite and iOS.
+- [ ] **Planned:** configurable reminder windows and push/email notifications (not implemented yet).
 - [ ] Valuation history and value-change tracking.
 - [ ] Insurance-ready household inventory report.
 - [ ] PDF/CSV export.
@@ -135,7 +138,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
-5. **Warranties and valuations:** overview screens, expiry indicators/reminders and valuation history.
+5. **Valuations:** valuation history and value-change tracking; warranty overview is implemented in code and now needs runtime/device testing.
 6. **Reports and exports:** insurance-ready report, CSV/PDF export and backup/restore.
 7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
 8. **Household support:** introduce account/household ownership scoping and roles only after the single-owner model is stable.
@@ -169,4 +172,4 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory, nested organisation management and initial private document workflows implemented in code; end-to-end testing and supporting modules remain.
+**Current stage:** Core inventory, nested organisation management, private document workflows and an initial warranty centre implemented in code; end-to-end testing, valuation history and supporting modules remain.
