@@ -36,3 +36,16 @@ The current repository includes item photo upload/removal and QR label generatio
 ## Photo upload limits
 
 Item photographs are limited to 8 MB each. In cPanel MultiPHP INI Editor, set `upload_max_filesize` to at least `8M` and `post_max_size` to at least `10M` for the Inventory-IQ domain. The application accepts JPEG, PNG, WebP and GIF images and stores them under the configured private data directory.
+
+
+## Full backup export
+
+The signed-in Reports & exports workspace provides **Download full backup**. The endpoint creates a TAR archive containing:
+- A consistent SQLite database snapshot generated with SQLite `VACUUM INTO` (so committed WAL data is included).
+- Private item photographs under `uploads/photos/`.
+- Private item documents under `uploads/documents/`.
+- A small `backup-manifest.json` describing the archive format.
+
+The backup endpoint requires PHP's `PharData` support and a writable temporary directory. The application data directory and its upload folders must be readable by PHP. For larger inventories, ensure PHP's execution-time and memory limits are suitable for archive creation. Download the archive and store a copy somewhere separate from the hosting account.
+
+**Restore is not implemented yet.** Do not treat the export feature as a complete disaster-recovery system until restore validation and rollback have been implemented and tested. The backup endpoint has been added in code but still needs verification on the target cPanel host.
