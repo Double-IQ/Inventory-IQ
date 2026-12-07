@@ -57,7 +57,7 @@ if ($method==='PATCH') {
     if (!$current->fetchColumn()) iq_json(['error'=>'This entry no longer exists.'],404);
     if ($parent===(int)$id) iq_json(['error'=>'An entry cannot be its own parent.'],422);
     if ($parent!==null) {
-        $cycle=$db->prepare("WITH RECURSIVE descendants(id) AS (SELECT id FROM {$table} WHERE parent_id=? UNION ALL SELECT child.id FROM {$table} child JOIN descendants d ON child.parent_id=d.id) SELECT 1 FROM descendants WHERE id=? LIMIT 1");
+        $cycle=$db->prepare("WITH RECURSIVE descendants(id) AS (SELECT id FROM {$table} WHERE parent_id=? UNION SELECT child.id FROM {$table} child JOIN descendants d ON child.parent_id=d.id) SELECT 1 FROM descendants WHERE id=? LIMIT 1");
         $cycle->execute([$id,$parent]);
         if ($cycle->fetchColumn()) iq_json(['error'=>'An entry cannot be moved inside one of its own descendants.'],422);
     }
