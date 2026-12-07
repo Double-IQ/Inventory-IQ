@@ -68,7 +68,10 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] cPanel deployment notes and private storage protection.
 - [ ] **Needs testing:** deploy on the target cPanel/PHP 8.4 environment and verify all setup/login/database flows.
 - [x] Failed sign-in throttling: maximum 10 failures per 15 minutes per client IP and normalized email, with hashed identifiers and a 15-minute retry response.
-- [ ] **Needs review:** complete security review, including proxy-aware rate limiting and operational monitoring.
+- [x] Photo/document upload metadata and item-event writes are transactional; failed database writes roll back and remove the staged upload.
+- [x] Photo/document delivery rejects symbolic-link targets; deletion updates the database and event history atomically before removing the private file.
+- [x] Restore validation now requires the current schema tables, including service history and login-throttle records.
+- [ ] **Needs review:** complete security review, including proxy-aware rate limiting, orphan-file cleanup and operational monitoring.
 - [ ] **Needs testing:** verify setup/login CSRF rejection, session rotation, concurrent first-run requests, throttling boundaries and logout cookie invalidation on PHP 8.4.
 
 ### Inventory records
@@ -127,7 +130,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Authenticated full-backup download in TAR format, including a consistent SQLite snapshot and private photo/document files.
 - [x] Authenticated restore workflow with TAR path validation, archive size/entry limits, SQLite integrity and foreign-key checks, upload-reference validation, and rollback protection.
 - [x] Automated PHP 8.4 syntax lint runs on pushes and pull requests (GitHub Actions).
-- [ ] **Needs testing:** complete backup-download/restore round-trip and failed-restore rollback on the target cPanel host.
+- [ ] **Needs testing:** complete backup-download/restore round-trip and failed-restore rollback on the target cPanel host; older backups missing current required tables will be rejected.
 - [ ] **Needs testing:** confirm report totals, CSV compatibility and printed/PDF layout on desktop and iOS.
 
 ### Search, offline and household access
@@ -164,7 +167,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 
 ## 6. Known limitations and risks
 
-- The repository has not yet been confirmed as deployed and runtime-tested on the target cPanel host.
+- The repository has not yet been confirmed as deployed and runtime-tested on the target cPanel host. Photo/document database writes now use transactions, but filesystem cleanup failures can still leave harmless unreferenced files for later maintenance cleanup.
 - Current installation is single-owner. Existing item/category/location/document records are not yet fully scoped to household ownership.
 - Some navigation destinations are placeholders, not completed modules.
 - Folder management is not yet a complete user-facing feature.
