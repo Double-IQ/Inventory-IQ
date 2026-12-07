@@ -212,3 +212,12 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 - [x] Protected in-app installer stages approved application files and preserves private storage, SQLite data and uploaded media.
 - [x] Installer keeps rollback copies during file replacement, rejects symbolic-link destination files/directories and records the installed release version privately.
 - [ ] **Needs testing:** verify release creation, update detection, install, rollback, PHP cURL/ZIP availability and data preservation on the target cPanel host.
+
+
+## Storage boxes and QR identity
+
+- [x] Physical storage boxes are represented as a specialised location type, preserving the existing location hierarchy and item-location assignments.
+- [x] Existing locations receive stable UUIDs through a non-destructive SQLite migration; box QR identities remain stable when names or parent locations change.
+- [x] Create named boxes under existing physical locations, view assigned contents, and generate a dedicated QR code for each box.
+- [x] Printable box label opens the signed-in Inventory-IQ workspace directly to that box's contents.
+- [ ] **Needs testing:** verify migration on an existing cPanel database, assign items to a box, scan QR from iPhone/PWA, and print at the intended label size.
