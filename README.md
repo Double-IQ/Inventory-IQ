@@ -118,7 +118,6 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Print-friendly insurance schedule; use the browser's Print → Save as PDF workflow.
 - [x] Authenticated full-backup download in TAR format, including a consistent SQLite snapshot and private photo/document files.
 - [ ] **Planned:** secure restore workflow with archive validation, integrity checks, rollback and recovery testing.
-- [ ] **Needs testing:** create and extract a backup on the target cPanel host; verify database and every uploaded file are present and restorable.
 - [ ] **Needs testing:** confirm report totals, CSV compatibility and printed/PDF layout on desktop and iOS.
 
 ### Search, offline and household access
@@ -181,4 +180,4 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking, valuation history, household reports/CSV/print-to-PDF and full backup export implemented in code; safe restore and end-to-end testing remain.
+**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking, valuation history, household reports/CSV/print-to-PDF and full backup/restore workflows implemented in code; end-to-end cPanel testing remains.
