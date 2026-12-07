@@ -28,7 +28,7 @@ function reportCurrency(minor,currency){try{return new Intl.NumberFormat('en-ZA'
 function reportDateTime(value){const date=new Date(value);return Number.isNaN(date.getTime())?value:date.toLocaleString('en-ZA');}
 function renderReportTable(rows,kind){
  if(!rows.length)return '<p class="muted report-empty">No records yet.</p>';
- return '<div class="report-table">'+rows.map(row=>'<div class="report-table-row"><span>'+escapeHtml(row.label)+'</span><strong>'+Number(row.item_count||0).toLocaleString('en-ZA')+' items</strong>'+(kind==='category'?'<small>'+escapeHtml(reportCurrency(row.value_minor,'ZAR'))+'*</small>':'')+'</div>').join('')+'</div>';
+ return '<div class="report-table">'+rows.map(row=>'<div class="report-table-row"><span>'+escapeHtml(row.label)+'</span><strong>'+Number(row.item_count||0).toLocaleString('en-ZA')+' items</strong>'+' '+'</div>').join('')+'</div>';
 }
 function renderReports(data){
  reportData=data;const s=data.summary||{};
