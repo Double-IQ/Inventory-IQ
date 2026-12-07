@@ -53,8 +53,7 @@ $valuesByCurrency=$db->query("SELECT value_currency AS currency,COALESCE(SUM(est
 $purchaseByCurrency=$db->query("SELECT purchase_currency AS currency,COALESCE(SUM(purchase_price_minor*quantity),0) AS total_minor
     FROM items WHERE archived_at IS NULL AND purchase_price_minor IS NOT NULL GROUP BY purchase_currency ORDER BY purchase_currency")->fetchAll();
 
-$byCategory=$db->query("SELECT COALESCE(c.name,'Uncategorised') AS label,COUNT(i.id) AS item_count,
-    COALESCE(SUM(CASE WHEN i.estimated_value_minor IS NOT NULL THEN i.estimated_value_minor*i.quantity ELSE 0 END),0) AS value_minor
+$byCategory=$db->query("SELECT COALESCE(c.name,'Uncategorised') AS label,COUNT(i.id) AS item_count
     FROM items i LEFT JOIN categories c ON c.id=i.category_id WHERE i.archived_at IS NULL
     GROUP BY c.id,c.name ORDER BY value_minor DESC,label COLLATE NOCASE")->fetchAll();
 $byLocation=$db->query("SELECT COALESCE(l.name,'No location') AS label,COUNT(i.id) AS item_count
