@@ -36,25 +36,33 @@ try {
     $archive = new PharData($archivePath);
     $archive->addFile($snapshotPath, 'database/inventory-iq.sqlite');
 
+    // Copy exactly the files referenced by the same SQLite snapshot.
+    // This avoids adding unrelated files and detects missing uploads rather than silently omitting them.
+    $snapshotDb = new PDO('sqlite:' . $snapshotPath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $uploadsRoot = $dataDirectory . DIRECTORY_SEPARATOR . 'uploads';
-    if (is_dir($uploadsRoot)) {
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($uploadsRoot, FilesystemIterator::SKIP_DOTS),
-            RecursiveIteratorIterator::LEAVES_ONLY
-        );
-        foreach ($iterator as $file) {
-            if (!$file->isFile() || $file->isLink()) {
-                continue;
-            }
-            $absolute = $file->getPathname();
-            $relative = substr($absolute, strlen($uploadsRoot) + 1);
-            $relative = str_replace(DIRECTORY_SEPARATOR, '/', $relative);
-            if (!preg_match('#^(photos|documents)/[a-f0-9]{32}\\.(jpg|png|webp|gif|pdf|txt|docx|xlsx)$#', $relative)) {
-                continue;
-            }
-            $archive->addFile($absolute, 'uploads/' . $relative);
+    $photoNames = $snapshotDb->query('SELECT stored_name FROM item_photos')->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($photoNames as $stored) {
+        if (!preg_match('/^[a-f0-9]{32}\\.(jpg|png|webp|gif)$/', (string)$stored)) {
+            throw new RuntimeException('The database contains an invalid photo filename.');
         }
+        $absolute = $uploadsRoot . DIRECTORY_SEPARATOR . 'photos' . DIRECTORY_SEPARATOR . $stored;
+        if (!is_file($absolute) || is_link($absolute)) {
+            throw new RuntimeException('A photo referenced by the database is missing.');
+        }
+        $archive->addFile($absolute, 'uploads/photos/' . $stored);
     }
+    $documentNames = $snapshotDb->query('SELECT stored_name FROM item_documents')->fetchAll(PDO::FETCH_COLUMN);
+    foreach ($documentNames as $stored) {
+        if (!preg_match('/^[a-f0-9]{32}\\.(pdf|jpg|png|webp|txt|docx|xlsx)$/', (string)$stored)) {
+            throw new RuntimeException('The database contains an invalid document filename.');
+        }
+        $absolute = $uploadsRoot . DIRECTORY_SEPARATOR . 'documents' . DIRECTORY_SEPARATOR . $stored;
+        if (!is_file($absolute) || is_link($absolute)) {
+            throw new RuntimeException('A document referenced by the database is missing.');
+        }
+        $archive->addFile($absolute, 'uploads/documents/' . $stored);
+    }
+    $snapshotDb = null;
 
     $metadata = [
         'application' => 'Inventory-IQ',
