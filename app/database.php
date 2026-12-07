@@ -8,9 +8,9 @@ declare(strict_types=1);
  */
 function inventory_iq_database(): PDO
 {
-    static $pdo = null;
-    if ($pdo instanceof PDO) {
-        return $pdo;
+    global $inventoryIqPdo;
+    if ($inventoryIqPdo instanceof PDO) {
+        return $inventoryIqPdo;
     }
 
     $dataDirectory = getenv('INVENTORY_IQ_DATA_DIR') ?: dirname(__DIR__) . '/storage';
@@ -19,12 +19,12 @@ function inventory_iq_database(): PDO
     }
 
     $databasePath = rtrim($dataDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'inventory-iq.sqlite';
-    $pdo = new PDO('sqlite:' . $databasePath, null, null, [
+    $inventoryIqPdo = new PDO('sqlite:' . $databasePath, null, null, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
-    $pdo->exec('PRAGMA foreign_keys = ON');
+    $inventoryIqPdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA journal_mode = WAL');
     $pdo->exec('PRAGMA busy_timeout = 5000');
 
@@ -38,5 +38,15 @@ function inventory_iq_database(): PDO
     }
     $pdo->exec($schema);
 
-    return $pdo;
+    return $inventoryIqPdo;
+}
+
+
+/** Close the shared connection before replacing the SQLite database file. */
+function inventory_iq_disconnect_database(): void
+{
+    global $inventoryIqPdo;
+    if ($inventoryIqPdo instanceof PDO) {
+        $inventoryIqPdo = null;
+    }
 }
