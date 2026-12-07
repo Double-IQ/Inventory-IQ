@@ -45,7 +45,7 @@ Core use cases:
 | Database | SQLite through PDO |
 | Hosting | Apache/cPanel |
 | Authentication | PHP sessions, password hashing, CSRF protection |
-| File storage | Private server-side storage; `INVENTORY_IQ_DATA_DIR` supported by upload code |
+| File storage | Private server-side storage; auto-detects `/home/bicheveb/inventory-iq-data` on this cPanel host |
 | Future account model | Household-aware ownership and permissions, designed before multi-user rollout |
 
 The current database and API are an initial single-owner implementation. Do not describe the application as multi-user or household-sharing capable until ownership scoping and permissions have been implemented and tested.
@@ -67,6 +67,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Atomic first-run owner creation: SQLite write lock and a second setup-complete check prevent concurrent owner-account creation.
 - [x] SQLite schema/bootstrap and default personal categories.
 - [x] cPanel deployment notes and private storage protection.
+- [x] Shared private-data directory resolver used by SQLite, photo/document uploads, backup and restore; automatically selects `/home/bicheveb/inventory-iq-data` when present.
 - [ ] **Needs testing:** deploy on the target cPanel/PHP 8.4 environment and verify all setup/login/database flows.
 - [x] Failed sign-in throttling: maximum 10 failures per 15 minutes per client IP and normalized email, with hashed identifiers and a 15-minute retry response.
 - [x] Photo/document upload metadata and item-event writes are transactional; failed database writes roll back and remove the staged upload.
