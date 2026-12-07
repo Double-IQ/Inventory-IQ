@@ -70,7 +70,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [ ] **Needs testing:** deploy on the target cPanel/PHP 8.4 environment and verify all setup/login/database flows.
 - [x] Failed sign-in throttling: maximum 10 failures per 15 minutes per client IP and normalized email, with hashed identifiers and a 15-minute retry response.
 - [x] Photo/document upload metadata and item-event writes are transactional; failed database writes roll back and remove the staged upload.
-- [x] Photo/document delivery rejects symbolic-link targets; deletion updates the database and event history atomically before removing the private file.
+- [x] Photo/document delivery rejects symbolic-link targets and symbolic-link upload directories; deletion updates the database and event history atomically before removing the private file.
 - [x] Restore validation now requires the current schema tables, including service history and login-throttle records.
 - [ ] **Needs review:** complete security review, including proxy-aware rate limiting, orphan-file cleanup and operational monitoring.
 - [ ] **Needs testing:** verify setup/login CSRF rejection, session rotation, concurrent first-run requests, throttling boundaries and logout cookie invalidation on PHP 8.4.
@@ -163,7 +163,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 
 1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
-3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup, database-backed failed-login throttling, stricter item API validation and cycle-safe organisation tree reads are implemented. Remaining review: proxy-aware throttling, cross-field reference consistency, restore/update failure paths, orphan-file handling, error handling and session behaviour. Inventory LIKE escaping and valuation filter validation have been tightened in the latest review. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
+3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup, database-backed failed-login throttling, stricter item API validation and cycle-safe organisation tree reads are implemented. Remaining review: proxy-aware throttling, cross-field reference consistency, restore/update failure paths, orphan-file handling, error handling and session behaviour. Photo/document storage now also rejects symbolic-link upload directories. Inventory LIKE escaping and valuation filter validation have been tightened in the latest review. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Warranties, valuations and maintenance:** tracking workflows are implemented in code; verify migrations, recording, date handling and mobile display on the target deployment.
 6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
