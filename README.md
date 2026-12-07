@@ -77,7 +77,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 ### Organisation
 - [x] Personal categories and category hierarchy in the database.
 - [x] Physical locations with parent/child hierarchy and tree-list API.
-- [x] Create categories and locations from the inventory workflow.
+- [x] Dedicated organisation workspace to create nested categories, folders and physical locations.
 - [x] Nested tree views and parent selectors for all three organisation types.
 - [x] Hierarchical category, folder and location options are available in the item editor.
 - [ ] **Partial:** rename, move and delete controls are not yet implemented; current management supports creating and assigning hierarchy nodes.
