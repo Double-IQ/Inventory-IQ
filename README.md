@@ -112,9 +112,12 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Manual dated valuation entries update the item's current estimated value and appear in its history.
 - [x] Valuation timeline shows value differences and percentage changes against the previous recorded valuation in the same currency.
 - [ ] **Needs testing:** verify valuation history migrations, create/edit/manual entry flows, date handling and currency display on PHP/SQLite and iOS.
-- [ ] Insurance-ready household inventory report.
-- [ ] PDF/CSV export.
-- [ ] Document backup/restore workflow.
+- [x] Household inventory report with item, quantity, category, location, condition, warranty, photo and document summaries.
+- [x] Insurance schedule with item-level estimated values, serial numbers and supporting-record counts.
+- [x] CSV export of active inventory with spreadsheet-formula injection protection.
+- [x] Print-friendly insurance schedule; use the browser's Print → Save as PDF workflow.
+- [ ] **Planned:** complete backup/restore package including database records and private photo/document files, with validation and safe recovery testing.
+- [ ] **Needs testing:** confirm report totals, CSV compatibility and printed/PDF layout on desktop and iOS.
 
 ### Search, offline and household access
 - [x] Basic inventory search interface/foundation.
@@ -143,7 +146,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Valuations:** history and value-change tracking are implemented in code; verify migrations, recording and mobile display on the target deployment. Warranty overview is implemented in code and also needs runtime/device testing.
-6. **Reports and exports:** insurance-ready household report, CSV/PDF export and backup/restore.
+6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; secure full backup/restore package remains to be built and tested.
 7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
 8. **Household support:** introduce account/household ownership scoping and roles only after the single-owner model is stable.
 9. **Release hardening:** accessibility, performance, responsive testing, security review, deployment checklist and recovery testing.
@@ -176,4 +179,4 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking and valuation history implemented in code; end-to-end testing and reports/exports remain.
+**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking, valuation history and initial household reports/CSV/print-to-PDF implemented in code; end-to-end testing and full backup/restore remain.
