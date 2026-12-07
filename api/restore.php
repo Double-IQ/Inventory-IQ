@@ -17,7 +17,7 @@ if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_fil
 $archiveBytes = (int)($file['size'] ?? 0);
 if ($archiveBytes < 1 || $archiveBytes > 1024 * 1024 * 1024) iq_json(['error' => 'The backup must be larger than zero and no larger than 1 GB.'], 422);
 
-$dataDirectory = rtrim(getenv('INVENTORY_IQ_DATA_DIR') ?: dirname(__DIR__) . '/storage', DIRECTORY_SEPARATOR);
+$dataDirectory = inventory_iq_data_directory();
 $databasePath = $dataDirectory . DIRECTORY_SEPARATOR . 'inventory-iq.sqlite';
 $uploadsPath = $dataDirectory . DIRECTORY_SEPARATOR . 'uploads';
 $workspace = $dataDirectory . DIRECTORY_SEPARATOR . '.restore-' . bin2hex(random_bytes(10));
