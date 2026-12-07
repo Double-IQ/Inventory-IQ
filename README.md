@@ -147,7 +147,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Valuations:** history and value-change tracking are implemented in code; verify migrations, recording and mobile display on the target deployment. Warranty overview is implemented in code and also needs runtime/device testing.
-6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export is implemented; safe restore remains outstanding.
+6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
 7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
 8. **Household support:** introduce account/household ownership scoping and roles only after the single-owner model is stable.
 9. **Release hardening:** accessibility, performance, responsive testing, security review, deployment checklist and recovery testing.
@@ -161,7 +161,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 - The item editor's quick category/location creation is a basic workflow and needs UX refinement.
 - Photo and QR features exist in code but still require end-to-end runtime/device testing.
 - Offline support is not a complete synchronised editing system.
-- Backups and restore must be implemented and tested before relying on the application for important household records.
+- Backup/restore round-trip and rollback must be tested on the target host before relying on the application as the only copy of important household records.
 
 ## 7. Definition of done
 
