@@ -55,7 +55,7 @@ $purchaseByCurrency=$db->query("SELECT purchase_currency AS currency,COALESCE(SU
 
 $byCategory=$db->query("SELECT COALESCE(c.name,'Uncategorised') AS label,COUNT(i.id) AS item_count
     FROM items i LEFT JOIN categories c ON c.id=i.category_id WHERE i.archived_at IS NULL
-    GROUP BY c.id,c.name ORDER BY value_minor DESC,label COLLATE NOCASE")->fetchAll();
+    GROUP BY c.id,c.name ORDER BY item_count DESC,label COLLATE NOCASE")->fetchAll();
 $byLocation=$db->query("SELECT COALESCE(l.name,'No location') AS label,COUNT(i.id) AS item_count
     FROM items i LEFT JOIN locations l ON l.id=i.location_id WHERE i.archived_at IS NULL
     GROUP BY l.id,l.name ORDER BY item_count DESC,label COLLATE NOCASE")->fetchAll();
