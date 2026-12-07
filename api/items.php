@@ -24,9 +24,12 @@ if ($method === 'GET') {
     $stmt = $db->prepare($sql);
     $stmt->execute($params);
     $items = $stmt->fetchAll();
-    $summary = $db->query("SELECT COUNT(*) AS item_count, COALESCE(SUM(quantity),0) AS total_quantity,
-      COALESCE(SUM(CASE WHEN estimated_value_minor IS NOT NULL THEN estimated_value_minor * quantity ELSE 0 END),0) AS total_value_minor
+    $summary = $db->query("SELECT COUNT(*) AS item_count, COALESCE(SUM(quantity),0) AS total_quantity
       FROM items WHERE archived_at IS NULL")->fetch();
+    $summary['value_totals'] = $db->query("SELECT value_currency AS currency,
+      COALESCE(SUM(estimated_value_minor * quantity),0) AS total_minor
+      FROM items WHERE archived_at IS NULL AND estimated_value_minor IS NOT NULL
+      GROUP BY value_currency ORDER BY value_currency")->fetchAll();
     iq_json(['items' => $items, 'summary' => $summary]);
 }
 
