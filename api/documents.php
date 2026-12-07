@@ -3,7 +3,7 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/app/bootstrap.php';
 $db=inventory_iq_database();
 iq_require_user();
-$dataDirectory=getenv('INVENTORY_IQ_DATA_DIR')?:dirname(__DIR__).'/storage';
+$dataDirectory=inventory_iq_data_directory();
 $uploadsDirectory=rtrim($dataDirectory,DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.'uploads';
 $documentDirectory=$uploadsDirectory.DIRECTORY_SEPARATOR.'documents';
 if(is_link($uploadsDirectory)||is_link($documentDirectory))iq_json(['error'=>'Document storage must not use symbolic-link directories.'],500);
