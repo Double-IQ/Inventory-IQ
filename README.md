@@ -78,9 +78,10 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Personal categories and category hierarchy in the database.
 - [x] Physical locations with parent/child hierarchy and tree-list API.
 - [x] Create categories and locations from the inventory workflow.
-- [ ] **Partial:** nested physical locations are represented by the API, but the current item form does not yet provide a complete parent-location management experience.
-- [ ] **Not complete:** folder hierarchy is present in the schema/API foundation but needs full user-facing management and item assignment.
-- [ ] **Planned:** dedicated category/folder/location management screens, rename/move/delete rules and hierarchy validation.
+- [x] Nested tree views and parent selectors for all three organisation types.
+- [x] Hierarchical category, folder and location options are available in the item editor.
+- [ ] **Partial:** rename, move and delete controls are not yet implemented; current management supports creating and assigning hierarchy nodes.
+- [ ] **Planned:** safe rename/move/delete rules, duplicate-name handling and hierarchy validation.
 
 ### Item photographs and QR labels
 - [x] Multiple item photographs per item.
@@ -122,7 +123,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 
 Work through these in order; update the checkboxes only when code exists and mark testing separately.
 
-1. **Complete organisation UX:** dedicated nested location and folder management, parent selection, item assignment and safe move/rename behaviour.
+1. **Complete organisation management:** add safe rename/move/delete controls, duplicate-name handling and hierarchy validation.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
 4. **Documents module:** private uploads for receipts, manuals and certificates, linked to inventory items.
@@ -160,4 +161,4 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory foundation implemented in code; organisation UX, end-to-end testing and supporting modules remain.
+**Current stage:** Core inventory foundation and nested organisation management UI implemented in code; rename/move/delete, end-to-end testing and supporting modules remain.
