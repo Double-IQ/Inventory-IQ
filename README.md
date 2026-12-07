@@ -117,7 +117,8 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] CSV export of active inventory with spreadsheet-formula injection protection.
 - [x] Print-friendly insurance schedule; use the browser's Print → Save as PDF workflow.
 - [x] Authenticated full-backup download in TAR format, including a consistent SQLite snapshot and private photo/document files.
-- [ ] **Planned:** secure restore workflow with archive validation, integrity checks, rollback and recovery testing.
+- [x] Authenticated restore workflow with TAR path validation, archive size/entry limits, SQLite integrity and foreign-key checks, upload-reference validation, and rollback protection.
+- [ ] **Needs testing:** complete backup-download/restore round-trip and failed-restore rollback on the target cPanel host.
 - [ ] **Needs testing:** confirm report totals, CSV compatibility and printed/PDF layout on desktop and iOS.
 
 ### Search, offline and household access
