@@ -59,7 +59,7 @@ if($method==='POST'){
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document'=>['docx','docx'],
       'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'=>['xlsx','xlsx']
     ];
-    if(!isset($allowed[$mime])||$extension!==$allowed[$mime][0])iq_json(['error'=>'Supported files: PDF, JPG, PNG, WebP, TXT, DOCX and XLSX. The file type and extension must match.'],422);
+    if(!isset($allowed[$mime])||!($extension===$allowed[$mime][0]||($mime==='image/jpeg'&&$extension==='jpeg')))iq_json(['error'=>'Supported files: PDF, JPG, PNG, WebP, TXT, DOCX and XLSX. The file type and extension must match.'],422);
     if(!is_dir($documentDirectory)&&!mkdir($documentDirectory,0770,true)&&!is_dir($documentDirectory))iq_json(['error'=>'Private document storage is unavailable.'],500);
     $stored=bin2hex(random_bytes(16)).'.'.$allowed[$mime][1];$destination=$documentDirectory.DIRECTORY_SEPARATOR.$stored;
     if(!move_uploaded_file((string)$file['tmp_name'],$destination))iq_json(['error'=>'Could not save the uploaded document.'],500);
