@@ -97,7 +97,12 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [ ] **Planned:** improve photo captions/order and provide a polished printable label sheet.
 
 ### Documents, warranties, valuations and reports
-- [ ] Receipt/manual/certificate/document upload and secure viewing.
+- [x] Attach receipts, manuals, invoices, certificates, insurance records and other documents to an item.
+- [x] Private authenticated document delivery with MIME verification and download disposition.
+- [x] Document type labels, file sizes, item-level attachment list and central Documents library.
+- [x] Delete attached documents and record item event history.
+- [ ] **Needs testing:** upload/download/delete, MIME validation, storage permissions and mobile usability on PHP 8.4/cPanel.
+- [ ] **Planned:** document previews and multi-file upload.
 - [ ] Warranty overview and expiry reminders.
 - [ ] Valuation history and value-change tracking.
 - [ ] Insurance-ready household inventory report.
@@ -129,7 +134,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
-4. **Documents module:** private uploads for receipts, manuals and certificates, linked to inventory items.
+4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Warranties and valuations:** overview screens, expiry indicators/reminders and valuation history.
 6. **Reports and exports:** insurance-ready report, CSV/PDF export and backup/restore.
 7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
@@ -164,4 +169,4 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory foundation and nested organisation management UI implemented in code; rename/move/delete, end-to-end testing and supporting modules remain.
+**Current stage:** Core inventory, nested organisation management and initial private document workflows implemented in code; end-to-end testing and supporting modules remain.
