@@ -44,11 +44,14 @@ if ($format === 'csv') {
 }
 
 $summary=$db->query("SELECT COUNT(*) AS item_count,COALESCE(SUM(quantity),0) AS total_quantity,
-    COALESCE(SUM(CASE WHEN estimated_value_minor IS NOT NULL THEN estimated_value_minor*quantity ELSE 0 END),0) AS estimated_value_minor,
-    COALESCE(SUM(CASE WHEN purchase_price_minor IS NOT NULL THEN purchase_price_minor*quantity ELSE 0 END),0) AS purchase_value_minor,
     SUM(CASE WHEN warranty_until IS NOT NULL AND date(warranty_until)>=date('now') THEN 1 ELSE 0 END) AS covered_items,
     SUM(CASE WHEN warranty_until IS NOT NULL AND date(warranty_until)<date('now') THEN 1 ELSE 0 END) AS expired_warranties
     FROM items WHERE archived_at IS NULL")->fetch();
+
+$valuesByCurrency=$db->query("SELECT value_currency AS currency,COALESCE(SUM(estimated_value_minor*quantity),0) AS total_minor
+    FROM items WHERE archived_at IS NULL AND estimated_value_minor IS NOT NULL GROUP BY value_currency ORDER BY value_currency")->fetchAll();
+$purchaseByCurrency=$db->query("SELECT purchase_currency AS currency,COALESCE(SUM(purchase_price_minor*quantity),0) AS total_minor
+    FROM items WHERE archived_at IS NULL AND purchase_price_minor IS NOT NULL GROUP BY purchase_currency ORDER BY purchase_currency")->fetchAll();
 
 $byCategory=$db->query("SELECT COALESCE(c.name,'Uncategorised') AS label,COUNT(i.id) AS item_count,
     COALESCE(SUM(CASE WHEN i.estimated_value_minor IS NOT NULL THEN i.estimated_value_minor*i.quantity ELSE 0 END),0) AS value_minor
@@ -58,4 +61,4 @@ $byLocation=$db->query("SELECT COALESCE(l.name,'No location') AS label,COUNT(i.i
     FROM items i LEFT JOIN locations l ON l.id=i.location_id WHERE i.archived_at IS NULL
     GROUP BY l.id,l.name ORDER BY item_count DESC,label COLLATE NOCASE")->fetchAll();
 
-iq_json(['generated_at'=>date(DATE_ATOM),'summary'=>$summary,'by_category'=>$byCategory,'by_location'=>$byLocation,'items'=>$items]);
+iq_json(['generated_at'=>date(DATE_ATOM),'summary'=>$summary,'values_by_currency'=>$valuesByCurrency,'purchase_by_currency'=>$purchaseByCurrency,'by_category'=>$byCategory,'by_location'=>$byLocation,'items'=>$items]);
