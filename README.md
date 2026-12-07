@@ -3,6 +3,7 @@
 **Product:** Personal possessions and household inventory  
 **Repository:** https://github.com/Double-IQ/Inventory-IQ  
 **Primary branch:** `main`  
+**Deployment URL:** https://inventory.bichet.co.za  
 **Current target:** PHP 8.4 + SQLite + mobile-first PWA on cPanel
 
 Inventory-IQ is being built as a private inventory platform for individuals and households. The first release is the **Personal Edition**. Business stock control, staff workflows and commercial reporting are explicitly deferred to a separate future Business module; they must not complicate the Personal Edition.
