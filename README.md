@@ -80,6 +80,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Dashboard item count and estimated-value summary.
 - [x] Item event history foundation.
 - [x] API validation rejects malformed calendar dates, invalid category/folder/location references, non-finite or out-of-range quantities and invalid monetary amounts.
+- [x] Item creation/edit/archive, linked valuation history and item-event writes commit or roll back together.
 - [ ] **Needs testing:** validate all CRUD paths, input validation, error handling and persistence on cPanel.
 - [ ] **Planned:** richer item detail view, filters, sorting and pagination beyond the current loaded list.
 
@@ -125,6 +126,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Valuation timeline shows value differences and percentage changes against the previous recorded valuation in the same currency.
 - [ ] **Needs testing:** verify valuation history migrations, create/edit/manual entry flows, date handling and currency display on PHP/SQLite and iOS.
 - [x] Household inventory report with item, quantity, category, location, condition, warranty, photo and document summaries.
+- [x] Category report ordering uses the actual item-count aggregate.
 - [x] Insurance schedule with item-level estimated values, serial numbers and supporting-record counts.
 - [x] CSV export of active inventory with spreadsheet-formula injection protection.
 - [x] Print-friendly insurance schedule; use the browser's Print → Save as PDF workflow.
