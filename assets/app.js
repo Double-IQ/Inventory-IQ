@@ -74,6 +74,25 @@ function renderWarranties(){
  }).join('')||'<div class="warranty-empty"><strong>No '+(warrantyFilter==='all'?'warranties recorded':warrantyFilter+' warranties')+'</strong><p>Add a warranty end date to an item to track its cover here.</p></div>';
  document.querySelectorAll('[data-warranty-filter]').forEach(button=>button.classList.toggle('active',button.dataset.warrantyFilter===warrantyFilter));
 }
+let serviceRecords=[];
+function serviceDate(value){if(!value)return '—';const parts=String(value).split('-');return parts.length===3?parts[2]+'/'+parts[1]+'/'+parts[0]:value;}
+function serviceCost(record){if(record.cost_minor===null||record.cost_minor===undefined)return 'Cost not recorded';try{return new Intl.NumberFormat('en-ZA',{style:'currency',currency:record.currency||'ZAR'}).format(Number(record.cost_minor)/100);}catch{return (Number(record.cost_minor)/100).toFixed(2)+' '+record.currency;}}
+function renderServiceRecords(items=[]){
+ const selector=$('serviceItem'),previous=selector.value;
+ selector.innerHTML='<option value="">Choose an item</option>'+items.map(item=>'<option value="'+item.id+'">'+escapeHtml(item.name)+((item.brand||item.model)?' · '+escapeHtml([item.brand,item.model].filter(Boolean).join(' ')):'')+'</option>').join('');
+ if(items.some(item=>String(item.id)===previous))selector.value=previous;
+ $('serviceHistory').innerHTML=serviceRecords.map(record=>{
+  const days=record.days_to_due===null?null:Number(record.days_to_due);
+  const due=days===null?'':days<0?'<span class="service-due overdue">Overdue '+Math.abs(days)+' day'+(Math.abs(days)===1?'':'s')+'</span>':days===0?'<span class="service-due soon">Due today</span>':days<=30?'<span class="service-due soon">Due in '+days+' days</span>':'<span class="service-due">Next due '+escapeHtml(serviceDate(record.next_due_date))+'</span>';
+  return '<article class="service-row"><div class="service-icon">'+(record.service_type==='repair'?'⚒':record.service_type==='inspection'?'⌕':'↻')+'</div><div class="service-main"><strong>'+escapeHtml(record.item_name)+'</strong><small>'+escapeHtml([record.brand,record.model].filter(Boolean).join(' · ')||'Personal possession')+'</small><div class="service-meta"><span>'+escapeHtml(record.service_type.replace('_',' ').toUpperCase())+'</span><span>'+escapeHtml(serviceDate(record.service_date))+'</span>'+(record.provider?'<span>'+escapeHtml(record.provider)+'</span>':'')+'</div>'+(record.notes?'<p>'+escapeHtml(record.notes)+'</p>':'')+'</div><div class="service-cost"><strong>'+escapeHtml(serviceCost(record))+'</strong>'+due+'</div></article>';
+ }).join('')||'<div class="warranty-empty"><strong>No service history yet</strong><p>Record the first repair, inspection or routine service for one of your possessions.</p></div>';
+}
+async function loadServiceRecords(){
+ const data=await api('/api/service-records.php');serviceRecords=data.records||[];renderServiceRecords(data.items||[]);
+ $('serviceRecordCount').textContent=Number(data.summary?.records||0).toLocaleString('en-ZA');
+ $('serviceUpcomingCount').textContent=Number(data.summary?.upcoming||0).toLocaleString('en-ZA');
+ $('serviceOverdueCount').textContent=Number(data.summary?.overdue||0).toLocaleString('en-ZA');
+}
 async function loadWarranties(){
  const data=await api('/api/warranties.php');warrantyRecords=data.warranties||[];
  $('warrantyActive').textContent=Number(data.summary?.active||0).toLocaleString('en-ZA');
@@ -83,7 +102,7 @@ async function loadWarranties(){
 }
 async function loadSummary(){const {summary}=await api('/api/summary.php');$('statLocations').textContent=summary.locations;$('statDocs').textContent=(summary.documents+summary.photos).toLocaleString('en-ZA');$('statMediaHint').textContent=summary.documents+' documents · '+summary.photos+' photos';}
 async function checkForUpdates(){try{const data=await api('/api/update.php');$('appVersion').textContent='VERSION '+(data.installed_version||'—');if(!data.update_available)return;$('updateTitle').textContent='Inventory-IQ '+data.latest_version+' is available';$('updateDescription').textContent='You are running version '+data.installed_version+'. Install the latest release to update your application.';$('updateReleaseLink').href=data.release_url||'https://github.com/Double-IQ/Inventory-IQ/releases';$('updateNotice').hidden=false;}catch(error){console.warn('Update check unavailable:',error.message);}}
-async function initialise(){try{const auth=await api('/api/auth.php');csrfToken=auth.csrf;if(!auth.configured){location.href='/setup.php';return;}if(!auth.authenticated){location.href='/login.php';return;}if(auth.user?.name)$('accountLabel').textContent=auth.user.name.toUpperCase();await Promise.all([checkForUpdates(),loadOrganisation(),loadInventory(),loadDocumentLibrary(),loadWarranties(),loadValuations(),loadReports()]);const requestedItem=new URLSearchParams(location.search).get('item');if(requestedItem){const match=allItems.find(item=>item.uuid===requestedItem);if(match)openModal(match);}}catch(error){if(error.message.includes('sign in'))location.href='/login.php';else console.error(error);}}
+async function initialise(){try{const auth=await api('/api/auth.php');csrfToken=auth.csrf;if(!auth.configured){location.href='/setup.php';return;}if(!auth.authenticated){location.href='/login.php';return;}if(auth.user?.name)$('accountLabel').textContent=auth.user.name.toUpperCase();await Promise.all([checkForUpdates(),loadOrganisation(),loadInventory(),loadDocumentLibrary(),loadWarranties(),loadServiceRecords(),loadValuations(),loadReports()]);const requestedItem=new URLSearchParams(location.search).get('item');if(requestedItem){const match=allItems.find(item=>item.uuid===requestedItem);if(match)openModal(match);}}catch(error){if(error.message.includes('sign in'))location.href='/login.php';else console.error(error);}}
 $('menuToggle')?.addEventListener('click',()=>$('sidebar').classList.toggle('open'));
 $('addItemButton')?.addEventListener('click',openModal);$('inventoryList')?.addEventListener('click',e=>{if(e.target.closest('#emptyAddButton'))openModal();});
 $('closeModal')?.addEventListener('click',closeModal);$('cancelModal')?.addEventListener('click',closeModal);
@@ -139,3 +158,7 @@ $('restoreBackupForm')?.addEventListener('submit',async event=>{
 });
 
 $('installUpdateButton')?.addEventListener('click',async()=>{const button=$('installUpdateButton'),message=$('updateMessage');if(!confirm('Install the latest Inventory-IQ release now? Your inventory database, photographs and documents are kept in private storage and are not replaced by application updates.'))return;button.disabled=true;message.textContent='Downloading and installing update… Please keep this page open.';try{const data=await api('/api/update.php',{method:'POST',body:JSON.stringify({action:'install'})});message.textContent=data.message||'Update installed. Reloading…';setTimeout(()=>location.reload(),1200);}catch(error){message.textContent=error.message;button.disabled=false;}});
+
+$('refreshServiceButton')?.addEventListener('click',()=>loadServiceRecords().catch(error=>alert(error.message)));
+$('serviceForm')?.addEventListener('submit',async event=>{event.preventDefault();const form=event.currentTarget,button=$('saveServiceButton'),message=$('serviceMessage');button.disabled=true;message.textContent='Saving service record…';const data=Object.fromEntries(new FormData(form));try{await api('/api/service-records.php',{method:'POST',body:JSON.stringify(data)});const selected=data.item_id;form.reset();form.elements.service_date.value=new Date().toISOString().slice(0,10);$('serviceItem').value=selected;await loadServiceRecords();message.textContent='Service record saved.';}catch(error){message.textContent=error.message;}finally{button.disabled=false;}});
+$('serviceForm')?.elements.service_date && ($('serviceForm').elements.service_date.value=new Date().toISOString().slice(0,10));
