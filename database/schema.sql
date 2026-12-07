@@ -111,3 +111,20 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   last_login_at TEXT NULL
 );
+
+
+CREATE TABLE IF NOT EXISTS item_service_records (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  service_type TEXT NOT NULL DEFAULT 'service',
+  service_date TEXT NOT NULL,
+  provider TEXT NULL,
+  cost_minor INTEGER NULL CHECK(cost_minor IS NULL OR cost_minor >= 0),
+  currency TEXT NOT NULL DEFAULT 'ZAR',
+  next_due_date TEXT NULL,
+  notes TEXT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_item_service_records_item_date ON item_service_records(item_id, service_date DESC, id DESC);
+CREATE INDEX IF NOT EXISTS idx_item_service_records_due ON item_service_records(next_due_date);
