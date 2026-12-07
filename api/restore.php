@@ -85,7 +85,19 @@ try {
             : $stageUploads . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, substr($name, strlen('uploads/')));
         $parent = dirname($destination);
         if (!is_dir($parent) && !mkdir($parent, 0770, true)) throw new RuntimeException('Unable to prepare a restored file folder.');
-        if (file_put_contents($destination, $entry->getContent(), LOCK_EX) === false) throw new RuntimeException('Unable to extract a backup file.');
+        $sourceStream = @fopen($entry->getPathName(), 'rb');
+        $targetStream = @fopen($destination, 'wb');
+        if ($sourceStream === false || $targetStream === false) {
+            if (is_resource($sourceStream)) fclose($sourceStream);
+            if (is_resource($targetStream)) fclose($targetStream);
+            throw new RuntimeException('Unable to open a staged backup file.');
+        }
+        $copiedBytes = stream_copy_to_stream($sourceStream, $targetStream);
+        fclose($sourceStream);
+        fclose($targetStream);
+        if ($copiedBytes === false || $copiedBytes !== (int)$entry->getSize()) {
+            throw new RuntimeException('A backup file could not be extracted completely.');
+        }
     }
 
     $checkDb = new PDO('sqlite:' . $stageDatabase, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
