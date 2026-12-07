@@ -184,3 +184,12 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 
 **Last tracker review:** 7 December 2026  
 **Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking, valuation history, household reports/CSV/print-to-PDF and full backup/restore workflows implemented in code; end-to-end cPanel testing remains.
+
+
+## Automatic releases and updates
+
+- [x] GitHub Actions publishes a versioned release automatically after PHP 8.4 syntax checks pass on pushes to `main`.
+- [x] Signed-in app checks GitHub for a newer release and displays an update notice with release notes link.
+- [x] Protected in-app installer stages approved application files and preserves private storage, SQLite data and uploaded media.
+- [x] Installer keeps rollback copies during file replacement and records the installed release version privately.
+- [ ] **Needs testing:** verify release creation, update detection, install, rollback, PHP cURL/ZIP availability and data preservation on the target cPanel host.
