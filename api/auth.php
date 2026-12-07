@@ -34,6 +34,7 @@ if ($action === 'setup') {
     $stmt = $db->prepare('INSERT INTO users(email,password_hash,display_name) VALUES(?,?,?)');
     try {
         $stmt->execute([$email, password_hash($password, PASSWORD_DEFAULT), $name]);
+        $ownerId = (int)$db->lastInsertId();
     } catch (PDOException $e) {
         iq_json(['error' => 'Unable to create the owner account.'], 409);
     }
@@ -41,7 +42,7 @@ if ($action === 'setup') {
     $seed = $db->prepare('INSERT OR IGNORE INTO categories(name) VALUES(?)');
     foreach ($defaultCategories as $categoryName) $seed->execute([$categoryName]);
     session_regenerate_id(true);
-    $_SESSION['user_id'] = (int)$db->lastInsertId();
+    $_SESSION['user_id'] = $ownerId;
     $_SESSION['display_name'] = $name;
     $_SESSION['email'] = $email;
     iq_json(['ok' => true, 'csrf' => iq_csrf_token()]);
