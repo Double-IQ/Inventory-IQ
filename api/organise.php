@@ -10,11 +10,13 @@ if (!isset($tables[$kind])) iq_json(['error'=>'Unknown organisation type.'],400)
 $table = $tables[$kind];
 
 if ($method === 'GET') {
-    $rows = $db->query("WITH RECURSIVE tree(id,parent_id,name,depth,path) AS (
-      SELECT id,parent_id,name,0,name FROM {$table} WHERE parent_id IS NULL
+    $rows = $db->query("WITH RECURSIVE tree(id,parent_id,name,depth,path,visited) AS (
+      SELECT id,parent_id,name,0,name,printf('/%d/',id) FROM {$table} WHERE parent_id IS NULL
       UNION ALL
-      SELECT child.id,child.parent_id,child.name,parent.depth+1,parent.path || ' / ' || child.name
+      SELECT child.id,child.parent_id,child.name,parent.depth+1,parent.path || ' / ' || child.name,
+             parent.visited || printf('%d/',child.id)
       FROM {$table} child JOIN tree parent ON child.parent_id=parent.id
+      WHERE instr(parent.visited,printf('/%d/',child.id))=0
     ) SELECT id,parent_id,name,depth,path FROM tree ORDER BY path COLLATE NOCASE")->fetchAll();
     iq_json(['items'=>$rows]);
 }
