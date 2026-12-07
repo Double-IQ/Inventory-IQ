@@ -118,3 +118,21 @@ $('valuationForm')?.elements.valuation_date && ($('valuationForm').elements.valu
 
 $('refreshReportsButton')?.addEventListener('click',()=>loadReports().catch(error=>alert(error.message)));
 $('printInsuranceReport')?.addEventListener('click',()=>{if(!reportData){alert('The report is not ready yet.');return;}document.body.classList.add('printing-insurance-report');window.print();document.body.classList.remove('printing-insurance-report');});
+
+
+$('restoreBackupForm')?.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget,button=$('restoreBackupButton'),message=$('restoreBackupMessage');
+    const file=$('restoreBackupFile').files[0];
+    if(!file){message.textContent='Choose a backup archive first.';return;}
+    if(!confirm('Restore this backup? This replaces the current inventory, categories, locations, valuations, photos and documents. Download a current backup first if you may need the existing data.'))return;
+    button.disabled=true;message.textContent='Uploading and validating backup… Do not close this page.';
+    try{
+        const response=await fetch('/api/restore.php',{method:'POST',headers:{'X-CSRF-Token':csrfToken},body:new FormData(form),credentials:'same-origin'});
+        const data=await response.json().catch(()=>({error:'The server returned an invalid response.'}));
+        if(!response.ok)throw new Error(data.error||'Restore failed.');
+        message.textContent=data.message||'Restore completed. Reloading…';
+        setTimeout(()=>location.reload(),900);
+    }catch(error){message.textContent=error.message;}
+    finally{button.disabled=false;}
+});
