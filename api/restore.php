@@ -56,14 +56,21 @@ try {
         $entryCount++;
         $totalExpanded += (int)$entry->getSize();
         if ($entryCount > 20000 || $totalExpanded > 2 * 1024 * 1024 * 1024) throw new RuntimeException('The archive exceeds the allowed number or expanded size of files.');
-        if ($entry->isLink() || str_contains($name, '../') || str_starts_with($name, '/') || preg_match('/^[A-Za-z]:/', $name)) {
+        $segments = explode('/', $name);
+        if ($entry->isLink() || str_contains($name, "\0") || str_starts_with($name, '/') ||
+            preg_match('/^[A-Za-z]:/', $name) ||
+            in_array('.', $segments, true) || in_array('..', $segments, true) ||
+            str_contains($name, '//')) {
             throw new RuntimeException('The archive contains an unsafe file path.');
         }
         if ($name === 'backup-manifest.json') {
+            if ($manifest !== null) throw new RuntimeException('The archive contains duplicate manifest files.');
             $manifest = json_decode($entry->getContent(), true);
         } elseif ($name === 'database/inventory-iq.sqlite') {
+            if (isset($allowedFiles[$name])) throw new RuntimeException('The archive contains duplicate database files.');
             $allowedFiles[$name] = $entry;
         } elseif (preg_match('#^uploads/(photos/[a-f0-9]{32}\\.(jpg|png|webp|gif)|documents/[a-f0-9]{32}\\.(pdf|jpg|png|webp|txt|docx|xlsx))$#', $name)) {
+            if (isset($allowedFiles[$name])) throw new RuntimeException('The archive contains duplicate upload files.');
             $allowedFiles[$name] = $entry;
         } else {
             throw new RuntimeException('The archive contains an unexpected file: ' . $name);
