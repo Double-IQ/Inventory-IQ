@@ -31,3 +31,8 @@
 This is an initial single-owner personal deployment. Do not expose the SQLite database, uploaded files, environment files or backups publicly. Keep off-server backups. The health endpoint reports runtime capabilities and is not a full security audit.
 
 The current build does not yet include item photo/document upload, QR label printing, household sharing, or full offline write synchronisation.
+
+
+## Photo upload limits
+
+Item photographs are limited to 8 MB each. In cPanel MultiPHP INI Editor, set `upload_max_filesize` to at least `8M` and `post_max_size` to at least `10M` for the Inventory-IQ domain. The application accepts JPEG, PNG, WebP and GIF images and stores them under the configured private data directory.
