@@ -146,6 +146,7 @@ try {
     if ($zip->open($archivePath) !== true) throw new RuntimeException('The GitHub release archive is not a valid ZIP file.');
     $rootPrefix = '';
     $files = [];
+    $expandedBytes = 0;
     for ($i = 0; $i < $zip->numFiles; $i++) {
         $stat = $zip->statIndex($i);
         if (!$stat || !is_string($stat['name'] ?? null)) continue;
@@ -153,13 +154,25 @@ try {
         $parts = explode('/', trim($name, '/'));
         if (count($parts) < 2 || $parts[0] === '' || $parts[0] === '.' || $parts[0] === '..') continue;
         if ($rootPrefix === '') $rootPrefix = $parts[0] . '/';
-        if (!str_starts_with($name, $rootPrefix)) continue;
+        if (!str_starts_with($name, $rootPrefix)) throw new RuntimeException('The release archive contains files outside its expected root folder.');
         $relative = substr($name, strlen($rootPrefix));
         if ($relative === '' || str_ends_with($relative, '/')) continue;
-        if (!iq_update_allowed($relative)) continue;
-        if (str_contains($relative, ':') || preg_match('~(^|/)\.\.?(/|$)~', $relative)) {
+        $segments = explode('/', $relative);
+        if (str_contains($relative, "\0") || str_contains($relative, ':') ||
+            in_array('.', $segments, true) || in_array('..', $segments, true) || str_contains($relative, '//')) {
             throw new RuntimeException('The release archive contains an unsafe path.');
         }
+        $opsys = 0;
+        $attributes = 0;
+        if ($zip->getExternalAttributesIndex($i, $opsys, $attributes) &&
+            $opsys === ZipArchive::OPSYS_UNIX &&
+            (($attributes >> 16) & 0170000) === 0120000) {
+            throw new RuntimeException('The release archive contains a symbolic link.');
+        }
+        if (isset($files[$relative])) throw new RuntimeException('The release archive contains duplicate file paths.');
+        $expandedBytes += (int)($stat['size'] ?? 0);
+        if ($expandedBytes > 100 * 1024 * 1024) throw new RuntimeException('The release archive exceeds the 100 MB extraction limit.');
+        if (!iq_update_allowed($relative)) continue;
         $files[$relative] = $i;
     }
     if (!$files || !isset($files['index.php'], $files['api/update.php'])) {
