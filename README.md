@@ -61,11 +61,14 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] PWA manifest and service worker foundation.
 - [x] PHP/SQLite health endpoint.
 - [x] First-run owner setup and sign-in/sign-out.
-- [x] Session cookie protections, password hashing and CSRF checks for authenticated writes.
+- [x] Session cookie protections, password hashing and CSRF checks for authenticated writes, including first-run setup and sign-in.
+- [x] Strict PHP session mode, cookie-only sessions and disabled transparent session IDs.
+- [x] Atomic first-run owner creation: SQLite write lock and a second setup-complete check prevent concurrent owner-account creation.
 - [x] SQLite schema/bootstrap and default personal categories.
 - [x] cPanel deployment notes and private storage protection.
 - [ ] **Needs testing:** deploy on the target cPanel/PHP 8.4 environment and verify all setup/login/database flows.
-- [ ] **Needs review:** harden setup/login CSRF handling and complete security review.
+- [ ] **Needs review:** add login-attempt throttling and complete security review.
+- [ ] **Needs testing:** verify setup/login CSRF rejection, session rotation, concurrent first-run requests and logout cookie invalidation on PHP 8.4.
 
 ### Inventory records
 - [x] Create, list, edit and archive personal items.
@@ -149,7 +152,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 
 1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
-3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
+3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration and atomic first-run setup are implemented; next review login throttling, API validation, database constraints, file deletion consistency, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Warranties, valuations and maintenance:** tracking workflows are implemented in code; verify migrations, recording, date handling and mobile display on the target deployment.
 6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
@@ -185,7 +188,7 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory, nested organisation management, private document workflows, warranty and maintenance tracking, valuation history, household reports/CSV/print-to-PDF, full backup/restore and automatic releases/in-app updates implemented in code; end-to-end cPanel testing remains.
+**Current stage:** Authentication hardening (setup/login CSRF, strict sessions and atomic first-run setup) added; core inventory, nested organisation management, private document workflows, warranty and maintenance tracking, valuation history, household reports/CSV/print-to-PDF, full backup/restore and automatic releases/in-app updates implemented in code; end-to-end cPanel testing remains.
 
 
 ## Automatic releases and updates
