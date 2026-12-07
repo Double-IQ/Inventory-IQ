@@ -62,6 +62,13 @@ if ($method === 'POST') {
       ':value_currency'=>$currency, ':warranty_until'=>iq_text($data['warranty_until']??null,10)
     ]);
     $id = (int)$db->lastInsertId();
+    $createdValue = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
+    $createdValue->execute([$id]);
+    $initialValue = $createdValue->fetch();
+    if ($initialValue && $initialValue['estimated_value_minor'] !== null) {
+        $db->prepare('INSERT INTO item_valuations(item_id,value_minor,currency,valuation_date,notes) VALUES(?,?,?,?,?)')
+           ->execute([$id,(int)$initialValue['estimated_value_minor'],$initialValue['value_currency'] ?: 'ZAR',date('Y-m-d'),'Initial estimated value']);
+    }
     $event = $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)');
     $event->execute([$id,'created','Item added to personal inventory']);
     iq_json(['ok'=>true,'id'=>$id,'uuid'=>$uuid],201);
@@ -93,6 +100,17 @@ foreach(['purchase_price'=>'purchase_price_minor','estimated_value'=>'estimated_
 if(array_key_exists('currency',$data)){ $currency=strtoupper((string)$data['currency']);if(!preg_match('/^[A-Z]{3}$/',$currency))iq_json(['error'=>'Invalid currency code.'],422);$sets[]='purchase_currency=?';$params[]=$currency;$sets[]='value_currency=?';$params[]=$currency;}
 if(!$sets)iq_json(['error'=>'No editable fields were supplied.'],422);
 $sets[]='updated_at=CURRENT_TIMESTAMP';$params[]=$id;
+$beforeStmt = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
+$beforeStmt->execute([$id]);
+$beforeValue = $beforeStmt->fetch();
 $db->prepare('UPDATE items SET '.implode(',',$sets).' WHERE id=?')->execute($params);
+$afterStmt = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
+$afterStmt->execute([$id]);
+$afterValue = $afterStmt->fetch();
+if ($afterValue && $afterValue['estimated_value_minor'] !== null &&
+    ($beforeValue['estimated_value_minor'] !== $afterValue['estimated_value_minor'] || $beforeValue['value_currency'] !== $afterValue['value_currency'])) {
+    $db->prepare('INSERT INTO item_valuations(item_id,value_minor,currency,valuation_date,notes) VALUES(?,?,?,?,?)')
+       ->execute([$id,(int)$afterValue['estimated_value_minor'],$afterValue['value_currency'] ?: 'ZAR',date('Y-m-d'),'Updated from item details']);
+}
 $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$id,'updated','Item details updated']);
 iq_json(['ok'=>true]);
