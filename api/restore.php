@@ -104,7 +104,7 @@ try {
     $checkDb->exec('PRAGMA foreign_keys = ON');
     if ($checkDb->query('PRAGMA integrity_check')->fetchColumn() !== 'ok') throw new RuntimeException('The backup database failed SQLite integrity validation.');
     if ($checkDb->query('PRAGMA foreign_key_check')->fetch(PDO::FETCH_ASSOC)) throw new RuntimeException('The backup database contains broken record relationships.');
-    $requiredTables = ['users','items','categories','folders','locations','item_photos','item_documents','item_valuations','item_events'];
+    $requiredTables = ['users','items','categories','folders','locations','item_photos','item_documents','item_valuations','item_events','item_service_records','login_attempts'];
     $presentTables = $checkDb->query("SELECT name FROM sqlite_master WHERE type='table'")->fetchAll(PDO::FETCH_COLUMN);
     foreach ($requiredTables as $table) if (!in_array($table, $presentTables, true)) throw new RuntimeException('The backup database is missing required Inventory-IQ data.');
     if ((int)$checkDb->query('SELECT COUNT(*) FROM users')->fetchColumn() < 1) throw new RuntimeException('The backup database does not contain an account.');
