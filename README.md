@@ -118,6 +118,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Print-friendly insurance schedule; use the browser's Print → Save as PDF workflow.
 - [x] Authenticated full-backup download in TAR format, including a consistent SQLite snapshot and private photo/document files.
 - [x] Authenticated restore workflow with TAR path validation, archive size/entry limits, SQLite integrity and foreign-key checks, upload-reference validation, and rollback protection.
+- [x] Automated PHP 8.4 syntax lint runs on pushes and pull requests (GitHub Actions).
 - [ ] **Needs testing:** complete backup-download/restore round-trip and failed-restore rollback on the target cPanel host.
 - [ ] **Needs testing:** confirm report totals, CSV compatibility and printed/PDF layout on desktop and iOS.
 
@@ -145,7 +146,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 
 1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
-3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
+3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Valuations:** history and value-change tracking are implemented in code; verify migrations, recording and mobile display on the target deployment. Warranty overview is implemented in code and also needs runtime/device testing.
 6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
