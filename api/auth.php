@@ -68,15 +68,33 @@ if ($action === 'setup') {
 if ($action === 'login') {
     iq_require_csrf();
     if (!iq_setup_complete($db)) iq_json(['error' => 'Complete first-time setup first.'], 409);
-    $email = filter_var((string)($data['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $emailInput = strtolower(trim((string)($data['email'] ?? '')));
+    $email = filter_var($emailInput, FILTER_VALIDATE_EMAIL);
     $password = (string)($data['password'] ?? '');
+    // Throttle by both client IP and normalized email. Only keyed hashes are
+    // stored; raw addresses and email values are not written to this table.
+    $ipAddress = (string)($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+    $ipHash = hash('sha256', $ipAddress);
+    $emailHash = hash('sha256', $email ? $emailInput : 'invalid-email');
+    $db->exec("DELETE FROM login_attempts WHERE attempted_at < datetime('now','-30 days')");
+    $limit = $db->prepare("SELECT
+      (SELECT COUNT(*) FROM login_attempts WHERE ip_hash=? AND attempted_at >= datetime('now','-15 minutes')) AS ip_attempts,
+      (SELECT COUNT(*) FROM login_attempts WHERE email_hash=? AND attempted_at >= datetime('now','-15 minutes')) AS email_attempts");
+    $limit->execute([$ipHash, $emailHash]);
+    $counts = $limit->fetch();
+    if ((int)$counts['ip_attempts'] >= 10 || (int)$counts['email_attempts'] >= 10) {
+        header('Retry-After: 900');
+        iq_json(['error' => 'Too many sign-in attempts. Please wait 15 minutes before trying again.'], 429);
+    }
     $stmt = $db->prepare('SELECT id,email,password_hash,display_name FROM users WHERE email = ?');
     $stmt->execute([$email ?: '']);
     $user = $stmt->fetch();
     if (!$user || !password_verify($password, $user['password_hash'])) {
+        $db->prepare('INSERT INTO login_attempts(ip_hash,email_hash) VALUES(?,?)')->execute([$ipHash, $emailHash]);
         usleep(350000);
         iq_json(['error' => 'Email or password is incorrect.'], 401);
     }
+    $db->prepare('DELETE FROM login_attempts WHERE ip_hash=? AND email_hash=?')->execute([$ipHash, $emailHash]);
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int)$user['id'];
     $_SESSION['display_name'] = $user['display_name'];
