@@ -79,6 +79,19 @@ CREATE TABLE IF NOT EXISTS item_photos (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+
+CREATE TABLE IF NOT EXISTS item_valuations (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
+  value_minor INTEGER NOT NULL CHECK(value_minor >= 0),
+  currency TEXT NOT NULL DEFAULT 'ZAR',
+  valuation_date TEXT NOT NULL,
+  notes TEXT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_item_valuations_item_date ON item_valuations(item_id, valuation_date DESC, id DESC);
+
 CREATE TABLE IF NOT EXISTS item_events (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
