@@ -78,7 +78,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 ### Inventory records
 - [x] Create, list, edit and archive personal items.
 - [x] Item fields for category, location, brand, model, serial number, barcode, condition, quantity, purchase date, warranty date, purchase price, estimated value and description.
-- [x] Dashboard item count and estimated-value summary.
+- [x] Dashboard item count and estimated-value summary, grouped by currency so different currencies are never added together; item values display their recorded currency.
 - [x] Item event history foundation.
 - [x] API validation rejects malformed calendar dates, invalid category/folder/location references, non-finite or out-of-range quantities and invalid monetary amounts.
 - [x] Inventory search escapes SQL LIKE wildcard characters so `%` and `_` are searched literally rather than broadening results.
