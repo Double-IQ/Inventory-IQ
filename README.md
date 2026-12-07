@@ -97,7 +97,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [ ] **Needs testing:** upload, display, delete, permissions, storage paths and QR scanning/printing on iOS and desktop.
 - [ ] **Planned:** improve photo captions/order and provide a polished printable label sheet.
 
-### Documents, warranties, valuations and reports
+### Documents, warranties, valuations, maintenance and reports
 - [x] Attach receipts, manuals, invoices, certificates, insurance records and other documents to an item.
 - [x] Private authenticated document delivery with MIME verification and download disposition.
 - [x] Document type labels, file sizes, item-level attachment list and central Documents library.
@@ -105,6 +105,8 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [ ] **Needs testing:** upload/download/delete, MIME validation, storage permissions and mobile usability on PHP 8.4/cPanel.
 - [ ] **Planned:** document previews and multi-file upload.
 - [x] Warranty centre overview for all dated active inventory warranties, with active / expiring-within-30-days / expired counts and filters.
+- [x] Maintenance and service history with repair/service/inspection/cleaning/upgrade records, provider, cost, notes and next-due date.
+- [x] Upcoming (within 30 days) and overdue maintenance indicators.
 - [x] Warranty status, end date and days remaining/overdue shown per item; edit action opens the linked item record.
 - [ ] **Needs testing:** verify date-boundary behaviour, timezone expectations and warranty list/edit flows on PHP/SQLite and iOS.
 - [ ] **Planned:** configurable reminder windows and push/email notifications (not implemented yet).
@@ -149,7 +151,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
-5. **Valuations:** history and value-change tracking are implemented in code; verify migrations, recording and mobile display on the target deployment. Warranty overview is implemented in code and also needs runtime/device testing.
+5. **Warranties, valuations and maintenance:** tracking workflows are implemented in code; verify migrations, recording, date handling and mobile display on the target deployment.
 6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
 7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
 8. **Household support:** introduce account/household ownership scoping and roles only after the single-owner model is stable.
@@ -183,7 +185,7 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking, valuation history, household reports/CSV/print-to-PDF and full backup/restore workflows implemented in code; end-to-end cPanel testing remains.
+**Current stage:** Core inventory, nested organisation management, private document workflows, warranty and maintenance tracking, valuation history, household reports/CSV/print-to-PDF, full backup/restore and automatic releases/in-app updates implemented in code; end-to-end cPanel testing remains.
 
 
 ## Automatic releases and updates
