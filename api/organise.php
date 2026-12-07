@@ -17,7 +17,7 @@ if ($method === 'GET') {
              parent.visited || printf('%d/',child.id)
       FROM {$table} child JOIN tree parent ON child.parent_id=parent.id
       WHERE instr(parent.visited,printf('/%d/',child.id))=0
-    ) SELECT id,parent_id,name,depth,path FROM tree ORDER BY path COLLATE NOCASE")->fetchAll();
+    ) SELECT tree.id,tree.parent_id,tree.name,tree.depth,tree.path" . ($kind === 'locations' ? ", l.location_type, l.uuid" : "") . " FROM tree" . ($kind === 'locations' ? " JOIN locations l ON l.id=tree.id" : "") . " ORDER BY tree.path COLLATE NOCASE")->fetchAll();
     iq_json(['items'=>$rows]);
 }
 
