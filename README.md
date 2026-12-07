@@ -29,7 +29,7 @@ A personal possessions and home-inventory platform. The first edition is designe
 
 ## Development status
 
-The repository starts with the application foundation. Features will be introduced incrementally and tested before deployment. No demo dashboard figures should be mistaken for real user inventory.
+The repository now includes the responsive dashboard, first-run owner setup, sign-in/sign-out, SQLite schema/bootstrap, personal item create/read/update/archive APIs, category and location creation, and live dashboard totals. Photo/document uploads, QR labels, detailed reporting and offline write synchronisation remain future work. No demo dashboard figures should be mistaken for real user inventory.
 
 ## Deployment
 
