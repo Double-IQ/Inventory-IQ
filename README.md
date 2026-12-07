@@ -133,7 +133,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Insurance schedule with item-level estimated values, serial numbers and supporting-record counts.
 - [x] CSV export of active inventory with spreadsheet-formula injection protection.
 - [x] Print-friendly insurance schedule; use the browser's Print → Save as PDF workflow.
-- [x] Authenticated full-backup download in TAR format, including a consistent SQLite snapshot and private photo/document files.
+- [x] Authenticated full-backup download in TAR format, including a consistent SQLite snapshot and private photo/document files; backup rejects symbolic-link upload directories and file targets.
 - [x] Authenticated restore workflow with TAR path validation, archive size/entry limits, SQLite integrity and foreign-key checks, upload-reference validation, and rollback protection.
 - [x] Automated PHP 8.4 syntax lint runs on pushes and pull requests (GitHub Actions).
 - [ ] **Needs testing:** complete backup-download/restore round-trip and failed-restore rollback on the target cPanel host; older backups missing current required tables will be rejected.
