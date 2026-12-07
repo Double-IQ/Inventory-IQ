@@ -24,6 +24,7 @@ if ($method !== 'POST') iq_json(['error' => 'Method not allowed.'], 405);
 $action = (string)($data['action'] ?? '');
 
 if ($action === 'setup') {
+    iq_require_csrf();
     if (iq_setup_complete($db)) iq_json(['error' => 'Initial setup has already been completed.'], 409);
     $name = iq_text($data['name'] ?? null, 80);
     $email = filter_var((string)($data['email'] ?? ''), FILTER_VALIDATE_EMAIL);
@@ -31,16 +32,32 @@ if ($action === 'setup') {
     if (!$name || !$email || strlen($password) < 12) {
         iq_json(['error' => 'Enter your name, a valid email and a password of at least 12 characters.'], 422);
     }
-    $stmt = $db->prepare('INSERT INTO users(email,password_hash,display_name) VALUES(?,?,?)');
     try {
+        // Acquire the SQLite write lock before rechecking setup, so two first-run
+        // requests cannot both create separate owner accounts.
+        $db->exec('BEGIN IMMEDIATE');
+        if (iq_setup_complete($db)) {
+            $db->exec('ROLLBACK');
+            iq_json(['error' => 'Initial setup has already been completed.'], 409);
+        }
+        $stmt = $db->prepare('INSERT INTO users(email,password_hash,display_name) VALUES(?,?,?)');
         $stmt->execute([$email, password_hash($password, PASSWORD_DEFAULT), $name]);
         $ownerId = (int)$db->lastInsertId();
     } catch (PDOException $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        else { try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) {} }
         iq_json(['error' => 'Unable to create the owner account.'], 409);
     }
     $defaultCategories = ['Electronics','Furniture & household','Tools & equipment','Clothing & accessories','Valuables & jewellery','Collectibles','Sports & outdoors','Vehicles & parts','General possessions'];
     $seed = $db->prepare('INSERT OR IGNORE INTO categories(name) VALUES(?)');
-    foreach ($defaultCategories as $categoryName) $seed->execute([$categoryName]);
+    try {
+        foreach ($defaultCategories as $categoryName) $seed->execute([$categoryName]);
+        $db->exec('COMMIT');
+    } catch (Throwable $e) {
+        if ($db->inTransaction()) $db->rollBack();
+        else { try { $db->exec('ROLLBACK'); } catch (Throwable $ignored) {} }
+        iq_json(['error' => 'Unable to finish initial workspace setup.'], 500);
+    }
     session_regenerate_id(true);
     $_SESSION['user_id'] = $ownerId;
     $_SESSION['display_name'] = $name;
@@ -49,6 +66,7 @@ if ($action === 'setup') {
 }
 
 if ($action === 'login') {
+    iq_require_csrf();
     if (!iq_setup_complete($db)) iq_json(['error' => 'Complete first-time setup first.'], 409);
     $email = filter_var((string)($data['email'] ?? ''), FILTER_VALIDATE_EMAIL);
     $password = (string)($data['password'] ?? '');
