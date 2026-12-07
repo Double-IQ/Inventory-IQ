@@ -76,6 +76,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Item fields for category, location, brand, model, serial number, barcode, condition, quantity, purchase date, warranty date, purchase price, estimated value and description.
 - [x] Dashboard item count and estimated-value summary.
 - [x] Item event history foundation.
+- [x] API validation rejects malformed calendar dates, invalid category/folder/location references, non-finite or out-of-range quantities and invalid monetary amounts.
 - [ ] **Needs testing:** validate all CRUD paths, input validation, error handling and persistence on cPanel.
 - [ ] **Planned:** richer item detail view, filters, sorting and pagination beyond the current loaded list.
 
@@ -153,7 +154,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 
 1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
-3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup and database-backed failed-login throttling are implemented; next review API validation, database constraints, file deletion consistency, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
+3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup and database-backed failed-login throttling and stricter item API validation are implemented; next review remaining API validation, database constraints, file deletion consistency, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Warranties, valuations and maintenance:** tracking workflows are implemented in code; verify migrations, recording, date handling and mobile display on the target deployment.
 6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
@@ -189,7 +190,7 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Authentication hardening (setup/login CSRF, strict sessions, atomic first-run setup and failed-login throttling) added; core inventory, nested organisation management, private document workflows, warranty and maintenance tracking, valuation history, household reports/CSV/print-to-PDF, full backup/restore and automatic releases/in-app updates implemented in code; end-to-end cPanel testing remains.
+**Current stage:** Authentication hardening (setup/login CSRF, strict sessions, atomic first-run setup, failed-login throttling and stricter item validation) added; core inventory, nested organisation management, private document workflows, warranty and maintenance tracking, valuation history, household reports/CSV/print-to-PDF, full backup/restore and automatic releases/in-app updates implemented in code; end-to-end cPanel testing remains.
 
 
 ## Automatic releases and updates
