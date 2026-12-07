@@ -196,18 +196,30 @@ try {
             throw new RuntimeException('Application files were updated but the installed version could not be recorded.');
         }
     } catch (Throwable $installError) {
+        $rollbackComplete = true;
         foreach (array_reverse($installedFiles) as $entry) {
             $relative = $entry['relative'];
             $target = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
             $backup = $backupRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-            if ($entry['existed'] && is_file($backup)) @copy($backup, $target);
-            elseif (!$entry['existed']) @unlink($target);
+            if ($entry['existed']) {
+                if (!is_file($backup) || !@copy($backup, $target)) $rollbackComplete = false;
+            } elseif (is_file($target) && !@unlink($target)) {
+                $rollbackComplete = false;
+            }
+        }
+        if (!$rollbackComplete) {
+            $preserveWorkspace = true;
+            throw new RuntimeException(
+                $installError->getMessage() . ' Automatic rollback was incomplete. Recovery copies remain in the private update workspace: ' . $work . '. Do not delete that folder.',
+                0,
+                $installError
+            );
         }
         throw $installError;
     }
     iq_update_cleanup($work);
     iq_json(['message' => 'Inventory-IQ updated successfully. Reloading the application…', 'version' => $latest]);
 } catch (Throwable $error) {
-    if (isset($work)) iq_update_cleanup($work);
+    if (isset($work) && empty($preserveWorkspace)) iq_update_cleanup($work);
     iq_json(['error' => $error->getMessage()], 500);
 }
