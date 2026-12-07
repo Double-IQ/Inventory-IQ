@@ -40,12 +40,17 @@ try {
     // This avoids adding unrelated files and detects missing uploads rather than silently omitting them.
     $snapshotDb = new PDO('sqlite:' . $snapshotPath, null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $uploadsRoot = $dataDirectory . DIRECTORY_SEPARATOR . 'uploads';
+    $photosRoot = $uploadsRoot . DIRECTORY_SEPARATOR . 'photos';
+    $documentsRoot = $uploadsRoot . DIRECTORY_SEPARATOR . 'documents';
+    if (is_link($uploadsRoot) || is_link($photosRoot) || is_link($documentsRoot)) {
+        throw new RuntimeException('Backup upload directories must not be symbolic links.');
+    }
     $photoNames = $snapshotDb->query('SELECT stored_name FROM item_photos')->fetchAll(PDO::FETCH_COLUMN);
     foreach ($photoNames as $stored) {
         if (!preg_match('/^[a-f0-9]{32}\\.(jpg|png|webp|gif)$/', (string)$stored)) {
             throw new RuntimeException('The database contains an invalid photo filename.');
         }
-        $absolute = $uploadsRoot . DIRECTORY_SEPARATOR . 'photos' . DIRECTORY_SEPARATOR . $stored;
+        $absolute = $photosRoot . DIRECTORY_SEPARATOR . $stored;
         if (!is_file($absolute) || is_link($absolute)) {
             throw new RuntimeException('A photo referenced by the database is missing.');
         }
@@ -56,7 +61,7 @@ try {
         if (!preg_match('/^[a-f0-9]{32}\\.(pdf|jpg|png|webp|txt|docx|xlsx)$/', (string)$stored)) {
             throw new RuntimeException('The database contains an invalid document filename.');
         }
-        $absolute = $uploadsRoot . DIRECTORY_SEPARATOR . 'documents' . DIRECTORY_SEPARATOR . $stored;
+        $absolute = $documentsRoot . DIRECTORY_SEPARATOR . $stored;
         if (!is_file($absolute) || is_link($absolute)) {
             throw new RuntimeException('A document referenced by the database is missing.');
         }
