@@ -25,8 +25,8 @@ function inventory_iq_database(): PDO
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
     $inventoryIqPdo->exec('PRAGMA foreign_keys = ON');
-    $pdo->exec('PRAGMA journal_mode = WAL');
-    $pdo->exec('PRAGMA busy_timeout = 5000');
+    $inventoryIqPdo->exec('PRAGMA journal_mode = WAL');
+    $inventoryIqPdo->exec('PRAGMA busy_timeout = 5000');
 
     $schemaPath = dirname(__DIR__) . '/database/schema.sql';
     if (!is_file($schemaPath)) {
@@ -36,7 +36,7 @@ function inventory_iq_database(): PDO
     if ($schema === false) {
         throw new RuntimeException('Unable to read the Inventory-IQ database schema.');
     }
-    $pdo->exec($schema);
+    $inventoryIqPdo->exec($schema);
 
     return $inventoryIqPdo;
 }
