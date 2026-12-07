@@ -199,7 +199,7 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Authentication hardening (setup/login CSRF, strict sessions, atomic first-run setup, failed-login throttling and stricter item validation) added; core inventory, nested organisation management, private document workflows, warranty and maintenance tracking, valuation history, household reports/CSV/print-to-PDF, full backup/restore and automatic releases/in-app updates implemented in code; end-to-end cPanel testing remains.
+**Current stage:** Core Personal Edition workflows, backup/restore and automatic releases/in-app updates are implemented in code. Security review is tightening session invalidation, search/filter validation, currency-safe summaries and private upload storage. Next dependency is cPanel deployment and real-host behavioural testing; no production runtime verification has been claimed.
 
 
 ## Automatic releases and updates
