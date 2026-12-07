@@ -1,0 +1,12 @@
+Options -Indexes
+<IfModule mod_authz_core.c>
+  <FilesMatch "^(\.git|\.env|README\.md|LICENSE|composer\.(json|lock))$">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+<IfModule !mod_authz_core.c>
+  <FilesMatch "^(\.git|\.env|README\.md|LICENSE|composer\.(json|lock))$">
+    Order allow,deny
+    Deny from all
+  </FilesMatch>
+</IfModule>
