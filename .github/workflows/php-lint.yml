@@ -25,6 +25,9 @@ jobs:
           tools: none
           coverage: none
 
+      - name: Check JavaScript syntax
+        run: node --check assets/app.js
+
       - name: Lint every PHP file
         shell: bash
         run: |
