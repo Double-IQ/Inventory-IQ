@@ -128,3 +128,14 @@ CREATE TABLE IF NOT EXISTS item_service_records (
 
 CREATE INDEX IF NOT EXISTS idx_item_service_records_item_date ON item_service_records(item_id, service_date DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_item_service_records_due ON item_service_records(next_due_date);
+
+
+-- Failed sign-in attempts are retained briefly for database-backed throttling.
+CREATE TABLE IF NOT EXISTS login_attempts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ip_hash TEXT NOT NULL,
+  email_hash TEXT NOT NULL,
+  attempted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_ip_time ON login_attempts(ip_hash, attempted_at);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_email_time ON login_attempts(email_hash, attempted_at);
