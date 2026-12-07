@@ -8,6 +8,9 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 if ($method === 'GET') {
     $itemId = filter_var($_GET['item_id'] ?? 0, FILTER_VALIDATE_INT);
+    if (isset($_GET['item_id']) && (!$itemId || $itemId < 1)) {
+        iq_json(['error'=>'A valid item ID is required.'],400);
+    }
     $sql = "SELECT v.id, v.item_id, v.value_minor, v.currency, v.valuation_date, v.notes, v.created_at,
                    i.name AS item_name, i.brand, i.model
             FROM item_valuations v
