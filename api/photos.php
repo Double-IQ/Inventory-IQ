@@ -19,7 +19,7 @@ if ($method === 'GET' && isset($_GET['photo'])) {
     $stored = $stmt->fetchColumn();
     if (!$stored || !preg_match('/^[a-f0-9]{32}\\.(jpg|png|webp|gif)$/', (string)$stored)) { http_response_code(404); exit; }
     $path = $photoDirectory . DIRECTORY_SEPARATOR . $stored;
-    if (!is_file($path)) { http_response_code(404); exit; }
+    if (!is_file($path) || is_link($path)) { http_response_code(404); exit; }
     $info = @getimagesize($path);
     $allowed = ['image/jpeg','image/png','image/webp','image/gif'];
     if (!$info || !in_array($info['mime'] ?? '', $allowed, true)) { http_response_code(404); exit; }
@@ -60,6 +60,7 @@ if ($method === 'POST') {
     $stored = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
     $destination = $photoDirectory . DIRECTORY_SEPARATOR . $stored;
     if (!move_uploaded_file((string)$file['tmp_name'], $destination)) iq_json(['error' => 'Could not save the uploaded image.'], 500);
+    $db->beginTransaction();
     try {
         $caption = iq_text($_POST['caption'] ?? null, 160);
         $stmt = $db->prepare('INSERT INTO item_photos(item_id,stored_name,caption,sort_order) VALUES(?,?,?,COALESCE((SELECT MAX(sort_order)+1 FROM item_photos WHERE item_id=?),0))');
@@ -67,7 +68,9 @@ if ($method === 'POST') {
         $photoId = (int)$db->lastInsertId();
         $db->prepare('UPDATE items SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$itemId]);
         $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$itemId,'photo_added','Photo added to item']);
+        $db->commit();
     } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
         @unlink($destination);
         throw $error;
     }
@@ -82,9 +85,16 @@ if ($method === 'DELETE') {
     $stmt->execute([$photoId, $itemId]);
     $stored = $stmt->fetchColumn();
     if (!$stored) iq_json(['error' => 'Photo not found.'], 404);
-    $db->prepare('DELETE FROM item_photos WHERE id=? AND item_id=?')->execute([$photoId, $itemId]);
-    @unlink($photoDirectory . DIRECTORY_SEPARATOR . $stored);
-    $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$itemId,'photo_removed','Photo removed from item']);
+    $db->beginTransaction();
+    try {
+        $db->prepare('DELETE FROM item_photos WHERE id=? AND item_id=?')->execute([$photoId, $itemId]);
+        $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$itemId,'photo_removed','Photo removed from item']);
+        $db->commit();
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $error;
+    }
+    if (preg_match('/^[a-f0-9]{32}\\.(jpg|png|webp|gif)$/', (string)$stored)) @unlink($photoDirectory . DIRECTORY_SEPARATOR . $stored);
     iq_json(['ok' => true]);
 }
 
