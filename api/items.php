@@ -75,30 +75,37 @@ if ($method === 'POST') {
         return (int)round((float)$value * 100);
     };
     $uuid = bin2hex(random_bytes(16));
-    $stmt = $db->prepare("INSERT INTO items(uuid,name,description,category_id,folder_id,location_id,brand,model,serial_number,barcode,condition_label,quantity,purchase_date,purchase_price_minor,purchase_currency,estimated_value_minor,value_currency,warranty_until)
-      VALUES(:uuid,:name,:description,:category_id,:folder_id,:location_id,:brand,:model,:serial_number,:barcode,:condition_label,:quantity,:purchase_date,:purchase_price_minor,:purchase_currency,:estimated_value_minor,:value_currency,:warranty_until)");
-    $stmt->execute([
-      ':uuid'=>$uuid, ':name'=>$name, ':description'=>iq_text($data['description']??null,4000),
-      ':category_id'=>($data['category_id']??'')!==''?(int)$data['category_id']:null,
-      ':folder_id'=>($data['folder_id']??'')!==''?(int)$data['folder_id']:null,
-      ':location_id'=>($data['location_id']??'')!==''?(int)$data['location_id']:null,
-      ':brand'=>iq_text($data['brand']??null,120), ':model'=>iq_text($data['model']??null,120),
-      ':serial_number'=>iq_text($data['serial_number']??null,160), ':barcode'=>iq_text($data['barcode']??null,160),
-      ':condition_label'=>iq_text($data['condition_label']??null,40), ':quantity'=>$quantity,
-      ':purchase_date'=>iq_text($data['purchase_date']??null,10), ':purchase_price_minor'=>$money($data['purchase_price']??null),
-      ':purchase_currency'=>$currency, ':estimated_value_minor'=>$money($data['estimated_value']??null),
-      ':value_currency'=>$currency, ':warranty_until'=>iq_text($data['warranty_until']??null,10)
-    ]);
-    $id = (int)$db->lastInsertId();
-    $createdValue = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
-    $createdValue->execute([$id]);
-    $initialValue = $createdValue->fetch();
-    if ($initialValue && $initialValue['estimated_value_minor'] !== null) {
-        $db->prepare('INSERT INTO item_valuations(item_id,value_minor,currency,valuation_date,notes) VALUES(?,?,?,?,?)')
-           ->execute([$id,(int)$initialValue['estimated_value_minor'],$initialValue['value_currency'] ?: 'ZAR',date('Y-m-d'),'Initial estimated value']);
+    $db->beginTransaction();
+    try {
+        $stmt = $db->prepare("INSERT INTO items(uuid,name,description,category_id,folder_id,location_id,brand,model,serial_number,barcode,condition_label,quantity,purchase_date,purchase_price_minor,purchase_currency,estimated_value_minor,value_currency,warranty_until)
+          VALUES(:uuid,:name,:description,:category_id,:folder_id,:location_id,:brand,:model,:serial_number,:barcode,:condition_label,:quantity,:purchase_date,:purchase_price_minor,:purchase_currency,:estimated_value_minor,:value_currency,:warranty_until)");
+        $stmt->execute([
+          ':uuid'=>$uuid, ':name'=>$name, ':description'=>iq_text($data['description']??null,4000),
+          ':category_id'=>($data['category_id']??'')!==''?(int)$data['category_id']:null,
+          ':folder_id'=>($data['folder_id']??'')!==''?(int)$data['folder_id']:null,
+          ':location_id'=>($data['location_id']??'')!==''?(int)$data['location_id']:null,
+          ':brand'=>iq_text($data['brand']??null,120), ':model'=>iq_text($data['model']??null,120),
+          ':serial_number'=>iq_text($data['serial_number']??null,160), ':barcode'=>iq_text($data['barcode']??null,160),
+          ':condition_label'=>iq_text($data['condition_label']??null,40), ':quantity'=>$quantity,
+          ':purchase_date'=>iq_text($data['purchase_date']??null,10), ':purchase_price_minor'=>$money($data['purchase_price']??null),
+          ':purchase_currency'=>$currency, ':estimated_value_minor'=>$money($data['estimated_value']??null),
+          ':value_currency'=>$currency, ':warranty_until'=>iq_text($data['warranty_until']??null,10)
+        ]);
+        $id = (int)$db->lastInsertId();
+        $createdValue = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
+        $createdValue->execute([$id]);
+        $initialValue = $createdValue->fetch();
+        if ($initialValue && $initialValue['estimated_value_minor'] !== null) {
+            $db->prepare('INSERT INTO item_valuations(item_id,value_minor,currency,valuation_date,notes) VALUES(?,?,?,?,?)')
+               ->execute([$id,(int)$initialValue['estimated_value_minor'],$initialValue['value_currency'] ?: 'ZAR',date('Y-m-d'),'Initial estimated value']);
+        }
+        $event = $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)');
+        $event->execute([$id,'created','Item added to personal inventory']);
+        $db->commit();
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $error;
     }
-    $event = $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)');
-    $event->execute([$id,'created','Item added to personal inventory']);
     iq_json(['ok'=>true,'id'=>$id,'uuid'=>$uuid],201);
 }
 
@@ -109,8 +116,15 @@ $exists->execute([$id]);
 if (!$exists->fetchColumn()) iq_json(['error'=>'Item not found.'],404);
 
 if ($method === 'DELETE') {
-    $db->prepare('UPDATE items SET archived_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
-    $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$id,'archived','Item archived']);
+    $db->beginTransaction();
+    try {
+        $db->prepare('UPDATE items SET archived_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$id]);
+        $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$id,'archived','Item archived']);
+        $db->commit();
+    } catch (Throwable $error) {
+        if ($db->inTransaction()) $db->rollBack();
+        throw $error;
+    }
     iq_json(['ok'=>true]);
 }
 
@@ -128,17 +142,24 @@ foreach(['purchase_price'=>'purchase_price_minor','estimated_value'=>'estimated_
 if(array_key_exists('currency',$data)){ $currency=strtoupper((string)$data['currency']);if(!preg_match('/^[A-Z]{3}$/',$currency))iq_json(['error'=>'Invalid currency code.'],422);$sets[]='purchase_currency=?';$params[]=$currency;$sets[]='value_currency=?';$params[]=$currency;}
 if(!$sets)iq_json(['error'=>'No editable fields were supplied.'],422);
 $sets[]='updated_at=CURRENT_TIMESTAMP';$params[]=$id;
-$beforeStmt = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
-$beforeStmt->execute([$id]);
-$beforeValue = $beforeStmt->fetch();
-$db->prepare('UPDATE items SET '.implode(',',$sets).' WHERE id=?')->execute($params);
-$afterStmt = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
-$afterStmt->execute([$id]);
-$afterValue = $afterStmt->fetch();
-if ($afterValue && $afterValue['estimated_value_minor'] !== null &&
-    ($beforeValue['estimated_value_minor'] !== $afterValue['estimated_value_minor'] || $beforeValue['value_currency'] !== $afterValue['value_currency'])) {
-    $db->prepare('INSERT INTO item_valuations(item_id,value_minor,currency,valuation_date,notes) VALUES(?,?,?,?,?)')
-       ->execute([$id,(int)$afterValue['estimated_value_minor'],$afterValue['value_currency'] ?: 'ZAR',date('Y-m-d'),'Updated from item details']);
+$db->beginTransaction();
+try {
+    $beforeStmt = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
+    $beforeStmt->execute([$id]);
+    $beforeValue = $beforeStmt->fetch();
+    $db->prepare('UPDATE items SET '.implode(',',$sets).' WHERE id=?')->execute($params);
+    $afterStmt = $db->prepare('SELECT estimated_value_minor,value_currency FROM items WHERE id=?');
+    $afterStmt->execute([$id]);
+    $afterValue = $afterStmt->fetch();
+    if ($afterValue && $afterValue['estimated_value_minor'] !== null &&
+        ($beforeValue['estimated_value_minor'] !== $afterValue['estimated_value_minor'] || $beforeValue['value_currency'] !== $afterValue['value_currency'])) {
+        $db->prepare('INSERT INTO item_valuations(item_id,value_minor,currency,valuation_date,notes) VALUES(?,?,?,?,?)')
+           ->execute([$id,(int)$afterValue['estimated_value_minor'],$afterValue['value_currency'] ?: 'ZAR',date('Y-m-d'),'Updated from item details']);
+    }
+    $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$id,'updated','Item details updated']);
+    $db->commit();
+} catch (Throwable $error) {
+    if ($db->inTransaction()) $db->rollBack();
+    throw $error;
 }
-$db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$id,'updated','Item details updated']);
 iq_json(['ok'=>true]);
