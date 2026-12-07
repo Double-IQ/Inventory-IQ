@@ -93,6 +93,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Physical locations with parent/child hierarchy and tree-list API.
 - [x] Dedicated organisation workspace to create nested categories, folders and physical locations.
 - [x] Nested tree views and parent selectors for all three organisation types.
+- [x] Startup loader fetches all three organisation trees and populates item-editor category, folder and location selectors.
 - [x] Hierarchical category, folder and location options are available in the item editor.
 - [x] Inline rename and move controls for categories, folders and physical locations.
 - [x] Duplicate-name protection when creating, renaming or moving entries.
