@@ -1,0 +1,11 @@
+{
+  "name": "Inventory-IQ Personal",
+  "short_name": "Inventory-IQ",
+  "description": "A private home for everything you own.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b1524",
+  "theme_color": "#0c1728",
+  "icons": []
+}
