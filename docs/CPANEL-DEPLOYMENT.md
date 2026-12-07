@@ -56,3 +56,14 @@ The Reports & exports workspace also provides **Restore from backup**. Restore a
 Restore replaces the current database and uploaded files, including the user account/password contained in the backup. The UI requires explicit confirmation. After a successful restore, the existing session is invalidated and the user must sign in again against the restored account. The restore endpoint requires a signed-in session and CSRF token. Upload size is capped at 1 GB by application validation (PHP `upload_max_filesize` and `post_max_size` must also permit the upload). For the maximum supported archive size, configure `upload_max_filesize` to at least `1024M`, `post_max_size` slightly above `1024M`, and a suitable `max_execution_time` (for example, 300 seconds, subject to host limits). The expanded archive limit is 2 GB and 20,000 files. PHP `PharData` and writable staging space in the data directory are required.
 
 **Still required:** test a complete download → restore round-trip on the target cPanel host, then test a deliberately invalid archive to confirm rollback. Until those tests pass, keep an independent copy of important backups and do not rely on this as the only disaster-recovery copy.
+
+
+## Automatic releases and in-app updates
+
+Every push to the `main` branch first runs the PHP 8.4 syntax check. If it passes, GitHub Actions publishes a versioned release automatically (`v0.1.<run-number>`). Pull requests run the syntax check but do not publish releases.
+
+When a signed-in user opens Inventory-IQ, the application checks the latest public GitHub release. If a newer version exists, an update panel appears with the release version, a link to release notes and **Install Update**.
+
+The updater requires PHP cURL and ZIP extensions, outbound HTTPS access to GitHub, and writable private storage. It downloads the latest release archive, stages only approved application paths, preserves the private storage directory (including the SQLite database and uploaded photos/documents), and keeps rollback copies of replaced application files until installation succeeds. It records the installed version in the private data directory. The updater endpoint requires an authenticated session and CSRF token.
+
+Configure/confirm `curl` and `zip` in cPanel MultiPHP INI Editor / Select PHP Version before relying on in-app updates. Keep a separate full backup before updates. The first release will be offered as an update to installations that do not yet have an installed-version marker. This updater and its rollback behavior still require end-to-end testing on the target cPanel host before production use.
