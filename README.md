@@ -93,6 +93,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Duplicate-name protection when creating, renaming or moving entries.
 - [x] Hierarchy validation prevents self-parenting and moving a node into its own descendants.
 - [x] Safe deletion blocks entries with child nodes or assigned inventory items; no dependent possessions are cascade-deleted.
+- [x] Recursive hierarchy reads stop if damaged/restored data contains a parent cycle, preventing an unbounded recursive query.
 - [ ] **Needs testing:** exercise create, rename, move and blocked/successful deletion on PHP/SQLite, including mobile layout.
 
 ### Item photographs and QR labels
@@ -157,7 +158,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 
 1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
-3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup and database-backed failed-login throttling and stricter item API validation are implemented; next review remaining API validation, database constraints, file deletion consistency, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
+3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup, database-backed failed-login throttling, stricter item API validation and cycle-safe organisation tree reads are implemented. Remaining review: proxy-aware throttling, cross-field reference consistency, restore/update failure paths, orphan-file handling, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Warranties, valuations and maintenance:** tracking workflows are implemented in code; verify migrations, recording, date handling and mobile display on the target deployment.
 6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
