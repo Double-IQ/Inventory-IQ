@@ -16,8 +16,7 @@
 2. In GitHub, open the repository, choose **Code → Download ZIP**, then upload that ZIP using cPanel File Manager and extract its contents into the subdomain document root. Ensure the actual `index.php`, `setup.php`, `api/` and `assets/` entries sit directly in the document root, not inside an extra nested repository folder.
 3. Select PHP 8.4 in cPanel MultiPHP Manager.
 4. Confirm PDO_SQLite is enabled in PHP extensions.
-5. Ensure the storage directory is writable by the PHP process (typically 0750/0770 depending on host ownership).
-6. Prefer setting INVENTORY_IQ_DATA_DIR to a directory outside the public web root. If unavailable, the included storage/.htaccess denies direct web access.
+5. Create `/home/bicheveb/inventory-iq-data` in cPanel File Manager, one level above the subdomain document root. Set permissions to 0750 initially and ensure the PHP process can write to it. This deployment automatically prefers that exact directory when it exists; an explicit `INVENTORY_IQ_DATA_DIR` environment variable still takes precedence. The database, photos, documents, backups and restore staging all use the same resolved directory. If the private directory is absent, the app falls back to its protected `storage/` directory.
 7. Visit https://inventory.bichet.co.za/setup.php and create the owner account using a unique password of at least 12 characters.
 8. After setup, use https://inventory.bichet.co.za/login.php to sign in on subsequent visits.
 
