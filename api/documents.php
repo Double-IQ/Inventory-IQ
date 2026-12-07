@@ -15,7 +15,7 @@ if($method==='GET'&&isset($_GET['document'])){
     $stmt->execute([$documentId]);$doc=$stmt->fetch();
     if(!$doc||!preg_match('/^[a-f0-9]{32}\.(pdf|jpg|png|webp|txt|docx|xlsx)$/',(string)$doc['stored_name'])){http_response_code(404);exit;}
     $path=$documentDirectory.DIRECTORY_SEPARATOR.$doc['stored_name'];
-    if(!is_file($path)){http_response_code(404);exit;}
+    if(!is_file($path)||is_link($path)){http_response_code(404);exit;}
     $finfo=new finfo(FILEINFO_MIME_TYPE);$actual=$finfo->file($path);
     if($actual!==$doc['mime_type']){http_response_code(404);exit;}
     $name=str_replace(["\r","\n",'"','\\'],['','','_','_'],(string)$doc['original_name']);
@@ -63,6 +63,7 @@ if($method==='POST'){
     if(!is_dir($documentDirectory)&&!mkdir($documentDirectory,0770,true)&&!is_dir($documentDirectory))iq_json(['error'=>'Private document storage is unavailable.'],500);
     $stored=bin2hex(random_bytes(16)).'.'.$allowed[$mime][1];$destination=$documentDirectory.DIRECTORY_SEPARATOR.$stored;
     if(!move_uploaded_file((string)$file['tmp_name'],$destination))iq_json(['error'=>'Could not save the uploaded document.'],500);
+    $db->beginTransaction();
     try{
         $type=(string)($_POST['document_type']??'other');
         $types=['receipt','manual','invoice','certificate','insurance','other'];if(!in_array($type,$types,true))$type='other';
@@ -70,15 +71,20 @@ if($method==='POST'){
         $stmt->execute([$itemId,$type,$original,$stored,$mime,$size]);$id=(int)$db->lastInsertId();
         $db->prepare('UPDATE items SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$itemId]);
         $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$itemId,'document_added','Document attached: '.$original]);
-    }catch(Throwable $error){@unlink($destination);throw $error;}
+        $db->commit();
+    }catch(Throwable $error){if($db->inTransaction())$db->rollBack();@unlink($destination);throw $error;}
     iq_json(['ok'=>true,'id'=>$id],201);
 }
 
 $documentId=filter_var($_GET['id']??0,FILTER_VALIDATE_INT);if(!$documentId||$documentId<1)iq_json(['error'=>'A valid document ID is required.'],400);
 $stmt=$db->prepare('SELECT stored_name,original_name FROM item_documents WHERE id=? AND item_id=?');$stmt->execute([$documentId,$itemId]);$doc=$stmt->fetch();
 if(!$doc)iq_json(['error'=>'Document not found.'],404);
-$db->prepare('DELETE FROM item_documents WHERE id=? AND item_id=?')->execute([$documentId,$itemId]);
-@unlink($documentDirectory.DIRECTORY_SEPARATOR.$doc['stored_name']);
-$db->prepare('UPDATE items SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$itemId]);
-$db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$itemId,'document_removed','Document removed: '.$doc['original_name']]);
+$db->beginTransaction();
+try{
+    $db->prepare('DELETE FROM item_documents WHERE id=? AND item_id=?')->execute([$documentId,$itemId]);
+    $db->prepare('UPDATE items SET updated_at=CURRENT_TIMESTAMP WHERE id=?')->execute([$itemId]);
+    $db->prepare('INSERT INTO item_events(item_id,event_type,summary) VALUES(?,?,?)')->execute([$itemId,'document_removed','Document removed: '.$doc['original_name']]);
+    $db->commit();
+}catch(Throwable $error){if($db->inTransaction())$db->rollBack();throw $error;}
+if(preg_match('/^[a-f0-9]{32}\\.(pdf|jpg|png|webp|txt|docx|xlsx)$/',(string)$doc['stored_name']))@unlink($documentDirectory.DIRECTORY_SEPARATOR.$doc['stored_name']);
 iq_json(['ok'=>true]);
