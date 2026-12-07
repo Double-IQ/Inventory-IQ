@@ -126,7 +126,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [ ] Server-side search, filters and pagination for larger inventories.
 - [ ] Offline read support with clear stale-data behaviour.
 - [ ] Safe offline write queue and conflict handling.
-- [x] Downloadable full backup package (database snapshot + private uploads); restore workflow remains to be implemented and tested.
+- [x] Downloadable full backup package (database snapshot + private uploads) and validated restore workflow; cPanel round-trip and rollback tests remain.
 - [ ] Household members, invitations, roles and per-record ownership permissions.
 - [ ] Cross-device synchronisation.
 
