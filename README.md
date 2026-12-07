@@ -29,7 +29,7 @@ A personal possessions and home-inventory platform. The first edition is designe
 
 ## Development status
 
-The repository now includes the responsive dashboard, first-run owner setup, sign-in/sign-out, SQLite schema/bootstrap, personal item create/read/update/archive APIs, category and location creation, and live dashboard totals. Photo/document uploads, QR labels, detailed reporting and offline write synchronisation remain future work. No demo dashboard figures should be mistaken for real user inventory.
+The repository now includes the responsive dashboard, first-run owner setup, sign-in/sign-out, SQLite persistence, personal item create/read/update/archive APIs, category creation, nested physical locations, private item photo upload/view/delete, printable QR labels that reopen the matching item after sign-in, and live dashboard totals. Receipt/document uploads, detailed reporting, and offline write synchronisation remain future work. The current code has not yet been deployed or runtime-tested on cPanel. No demo dashboard figures should be mistaken for real user inventory.
 
 ## Deployment
 
