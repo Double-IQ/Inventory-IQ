@@ -48,7 +48,7 @@ try {
     $entryCount = 0;
     $iterator = new RecursiveIteratorIterator($archive, RecursiveIteratorIterator::LEAVES_ONLY);
     foreach ($iterator as $entry) {
-        $path = str_replace('\\\\', '/', $entry->getPathName());
+        $path = str_replace('\\', '/', $entry->getPathName());
         $marker = '.tar/';
         $position = strpos($path, $marker);
         $name = $position === false ? (string)$entry->getFilename() : substr($path, $position + strlen($marker));
