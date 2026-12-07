@@ -1,5 +1,7 @@
 # cPanel deployment
 
+**Target production URL:** https://inventory.bichet.co.za
+
 ## Requirements
 
 - PHP 8.1 or newer (target PHP 8.4).
@@ -10,13 +12,14 @@
 
 ## Initial deployment
 
-1. Upload or deploy the repository contents to the intended web root.
-2. Select PHP 8.4 in cPanel MultiPHP Manager.
-3. Confirm PDO_SQLite is enabled in PHP extensions.
-4. Ensure the storage directory is writable by the PHP process (typically 0750/0770 depending on host ownership).
-5. Prefer setting INVENTORY_IQ_DATA_DIR to a directory outside the public web root. If unavailable, the included storage/.htaccess denies direct web access.
-6. Visit /setup.php over HTTPS and create the owner account using a unique password of at least 12 characters.
-7. After setup, use /login.php to sign in on subsequent visits.
+1. In cPanel, create the subdomain `inventory.bichet.co.za` and set its document root to the Inventory-IQ application directory. Confirm the DNS record points to this hosting account and issue/enable an SSL certificate before signing in.
+2. Upload or deploy the repository contents to that document root.
+3. Select PHP 8.4 in cPanel MultiPHP Manager.
+4. Confirm PDO_SQLite is enabled in PHP extensions.
+5. Ensure the storage directory is writable by the PHP process (typically 0750/0770 depending on host ownership).
+6. Prefer setting INVENTORY_IQ_DATA_DIR to a directory outside the public web root. If unavailable, the included storage/.htaccess denies direct web access.
+7. Visit https://inventory.bichet.co.za/setup.php and create the owner account using a unique password of at least 12 characters.
+8. After setup, use https://inventory.bichet.co.za/login.php to sign in on subsequent visits.
 
 ## Verification
 
