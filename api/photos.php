@@ -25,7 +25,7 @@ if ($method === 'GET' && isset($_GET['photo'])) {
     if (!$info || !in_array($info['mime'] ?? '', $allowed, true)) { http_response_code(404); exit; }
     header('Content-Type: ' . $info['mime']);
     header('Content-Length: ' . (string)filesize($path));
-    header('Cache-Control: private, max-age=3600');
+    header('Cache-Control: private, no-store');
     header('X-Content-Type-Options: nosniff');
     readfile($path);
     exit;
@@ -55,7 +55,7 @@ if ($method === 'POST') {
     $mime = $info['mime'] ?? '';
     $extensions = ['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp','image/gif'=>'gif'];
     if (!$info || !isset($extensions[$mime])) iq_json(['error' => 'Use a JPEG, PNG, WebP or GIF image.'], 422);
-    if (($info[0] ?? 0) > 12000 || ($info[1] ?? 0) > 12000) iq_json(['error' => 'The image dimensions are too large.'], 422);
+    if (($info[0] ?? 0) > 8000 || ($info[1] ?? 0) > 8000 || ((int)($info[0] ?? 0) * (int)($info[1] ?? 0)) > 32000000) iq_json(['error' => 'The image dimensions are too large.'], 422);
     if (!is_dir($photoDirectory) && !mkdir($photoDirectory, 0770, true) && !is_dir($photoDirectory)) iq_json(['error' => 'Photo storage is unavailable.'], 500);
     $stored = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
     $destination = $photoDirectory . DIRECTORY_SEPARATOR . $stored;
