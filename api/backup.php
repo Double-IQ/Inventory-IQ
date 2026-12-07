@@ -14,8 +14,8 @@ if (!class_exists(PharData::class)) {
     iq_json(['error' => 'This PHP host does not provide PharData, which is required to create a backup archive.'], 503);
 }
 
-$dataDirectory = getenv('INVENTORY_IQ_DATA_DIR') ?: dirname(__DIR__) . '/storage';
-$dataDirectory = rtrim($dataDirectory, DIRECTORY_SEPARATOR);
+$dataDirectory = inventory_iq_data_directory();
+
 $databasePath = $dataDirectory . DIRECTORY_SEPARATOR . 'inventory-iq.sqlite';
 if (!is_file($databasePath) || !is_readable($databasePath)) {
     iq_json(['error' => 'The inventory database could not be found.'], 500);
