@@ -116,7 +116,9 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Insurance schedule with item-level estimated values, serial numbers and supporting-record counts.
 - [x] CSV export of active inventory with spreadsheet-formula injection protection.
 - [x] Print-friendly insurance schedule; use the browser's Print → Save as PDF workflow.
-- [ ] **Planned:** complete backup/restore package including database records and private photo/document files, with validation and safe recovery testing.
+- [x] Authenticated full-backup download in TAR format, including a consistent SQLite snapshot and private photo/document files.
+- [ ] **Planned:** secure restore workflow with archive validation, integrity checks, rollback and recovery testing.
+- [ ] **Needs testing:** create and extract a backup on the target cPanel host; verify database and every uploaded file are present and restorable.
 - [ ] **Needs testing:** confirm report totals, CSV compatibility and printed/PDF layout on desktop and iOS.
 
 ### Search, offline and household access
@@ -124,7 +126,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [ ] Server-side search, filters and pagination for larger inventories.
 - [ ] Offline read support with clear stale-data behaviour.
 - [ ] Safe offline write queue and conflict handling.
-- [ ] Exportable backup and tested restore process.
+- [x] Downloadable full backup package (database snapshot + private uploads); restore workflow remains to be implemented and tested.
 - [ ] Household members, invitations, roles and per-record ownership permissions.
 - [ ] Cross-device synchronisation.
 
@@ -146,7 +148,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Valuations:** history and value-change tracking are implemented in code; verify migrations, recording and mobile display on the target deployment. Warranty overview is implemented in code and also needs runtime/device testing.
-6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; secure full backup/restore package remains to be built and tested.
+6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export is implemented; safe restore remains outstanding.
 7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
 8. **Household support:** introduce account/household ownership scoping and roles only after the single-owner model is stable.
 9. **Release hardening:** accessibility, performance, responsive testing, security review, deployment checklist and recovery testing.
@@ -179,4 +181,4 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking, valuation history and initial household reports/CSV/print-to-PDF implemented in code; end-to-end testing and full backup/restore remain.
+**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking, valuation history, household reports/CSV/print-to-PDF and full backup export implemented in code; safe restore and end-to-end testing remain.
