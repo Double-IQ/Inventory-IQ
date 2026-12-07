@@ -80,8 +80,11 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Dedicated organisation workspace to create nested categories, folders and physical locations.
 - [x] Nested tree views and parent selectors for all three organisation types.
 - [x] Hierarchical category, folder and location options are available in the item editor.
-- [ ] **Partial:** rename, move and delete controls are not yet implemented; current management supports creating and assigning hierarchy nodes.
-- [ ] **Planned:** safe rename/move/delete rules, duplicate-name handling and hierarchy validation.
+- [x] Inline rename and move controls for categories, folders and physical locations.
+- [x] Duplicate-name protection when creating, renaming or moving entries.
+- [x] Hierarchy validation prevents self-parenting and moving a node into its own descendants.
+- [x] Safe deletion blocks entries with child nodes or assigned inventory items; no dependent possessions are cascade-deleted.
+- [ ] **Needs testing:** exercise create, rename, move and blocked/successful deletion on PHP/SQLite, including mobile layout.
 
 ### Item photographs and QR labels
 - [x] Multiple item photographs per item.
@@ -123,7 +126,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 
 Work through these in order; update the checkboxes only when code exists and mark testing separately.
 
-1. **Complete organisation management:** add safe rename/move/delete controls, duplicate-name handling and hierarchy validation.
+1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
 4. **Documents module:** private uploads for receipts, manuals and certificates, linked to inventory items.
