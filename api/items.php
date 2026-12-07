@@ -33,6 +33,22 @@ if ($method === 'GET') {
 if (!in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true)) iq_json(['error' => 'Method not allowed.'], 405);
 iq_require_csrf();
 
+$validDate = static function(mixed $value): bool {
+    if ($value === null || $value === '') return true;
+    if (!is_string($value) || !preg_match('/^\\d{4}-\\d{2}-\\d{2}$/', $value)) return false;
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    return $date !== false && $date->format('Y-m-d') === $value;
+};
+$validReference = static function(string $table, mixed $value) use ($db): bool {
+    if ($value === null || $value === '') return true;
+    if (!in_array($table, ['categories', 'folders', 'locations'], true)) return false;
+    $id = filter_var($value, FILTER_VALIDATE_INT);
+    if (!$id || $id < 1) return false;
+    $stmt = $db->prepare('SELECT 1 FROM ' . $table . ' WHERE id=?');
+    $stmt->execute([$id]);
+    return (bool)$stmt->fetchColumn();
+};
+
 if ($method === 'POST') {
     $data = iq_body();
     $name = iq_text($data['name'] ?? null, 160);
@@ -40,10 +56,16 @@ if ($method === 'POST') {
     $quantity = filter_var($data['quantity'] ?? 1, FILTER_VALIDATE_FLOAT);
     if ($quantity === false || $quantity < 0 || $quantity > 100000000) iq_json(['error' => 'Enter a valid quantity.'], 422);
     $currency = strtoupper((string)($data['currency'] ?? 'ZAR'));
-    if (!preg_match('/^[A-Z]{3}$/', $currency)) $currency = 'ZAR';
+    if (!preg_match('/^[A-Z]{3}$/', $currency)) iq_json(['error' => 'Enter a valid three-letter currency code.'], 422);
+    foreach (['category_id'=>'categories','folder_id'=>'folders','location_id'=>'locations'] as $field=>$table) {
+        if (!$validReference($table, $data[$field] ?? null)) iq_json(['error' => 'One of the selected organisation entries is invalid.'], 422);
+    }
+    foreach (['purchase_date','warranty_until'] as $field) {
+        if (!$validDate($data[$field] ?? null)) iq_json(['error' => 'Enter dates in YYYY-MM-DD format.'], 422);
+    }
     $money = static function(mixed $value): ?int {
         if ($value === null || $value === '') return null;
-        if (!is_numeric($value) || (float)$value < 0 || (float)$value > 999999999999) return null;
+        if (!is_numeric($value) || !is_finite((float)$value) || (float)$value < 0 || (float)$value > 9999999999.99) return null;
         return (int)round((float)$value * 100);
     };
     $uuid = bin2hex(random_bytes(16));
@@ -93,10 +115,10 @@ $fields = [
  'condition_label'=>['condition_label',40], 'purchase_date'=>['purchase_date',10], 'warranty_until'=>['warranty_until',10]
 ];
 $sets=[];$params=[];
-foreach($fields as $input=>$config){if(array_key_exists($input,$data)){if($input==='name'&&!iq_text($data[$input],160))iq_json(['error'=>'Item name cannot be empty.'],422);$sets[]=$config[0].'=?';$params[]=iq_text($data[$input],$config[1]);}}
-foreach(['category_id','folder_id','location_id'] as $field){if(array_key_exists($field,$data)){$sets[]=$field.'=?';$params[]=$data[$field]!==null&&$data[$field]!==''?(int)$data[$field]:null;}}
-if(array_key_exists('quantity',$data)){if(!is_numeric($data['quantity'])||(float)$data['quantity']<0)iq_json(['error'=>'Invalid quantity.'],422);$sets[]='quantity=?';$params[]=(float)$data['quantity'];}
-foreach(['purchase_price'=>'purchase_price_minor','estimated_value'=>'estimated_value_minor'] as $input=>$column){if(array_key_exists($input,$data)){$v=$data[$input];if($v===''||$v===null){$minor=null;}elseif(!is_numeric($v)||(float)$v<0){iq_json(['error'=>'Invalid monetary value.'],422);}else{$minor=(int)round((float)$v*100);}$sets[]=$column.'=?';$params[]=$minor;}}
+foreach($fields as $input=>$config){if(array_key_exists($input,$data)){if($input==='name'&&!iq_text($data[$input],160))iq_json(['error'=>'Item name cannot be empty.'],422);if(in_array($input,['purchase_date','warranty_until'],true)&&!$validDate($data[$input]))iq_json(['error'=>'Enter dates in YYYY-MM-DD format.'],422);$sets[]=$config[0].'=?';$params[]=iq_text($data[$input],$config[1]);}}
+foreach(['category_id','folder_id','location_id'] as $field){if(array_key_exists($field,$data)){$table=['category_id'=>'categories','folder_id'=>'folders','location_id'=>'locations'][$field];if(!$validReference($table,$data[$field]))iq_json(['error'=>'One of the selected organisation entries is invalid.'],422);$sets[]=$field.'=?';$params[]=$data[$field]!==null&&$data[$field]!==''?(int)$data[$field]:null;}}
+if(array_key_exists('quantity',$data)){if(!is_numeric($data['quantity'])||!is_finite((float)$data['quantity'])||(float)$data['quantity']<0||(float)$data['quantity']>100000000)iq_json(['error'=>'Invalid quantity.'],422);$sets[]='quantity=?';$params[]=(float)$data['quantity'];}
+foreach(['purchase_price'=>'purchase_price_minor','estimated_value'=>'estimated_value_minor'] as $input=>$column){if(array_key_exists($input,$data)){$v=$data[$input];if($v===''||$v===null){$minor=null;}elseif(!is_numeric($v)||!is_finite((float)$v)||(float)$v<0||(float)$v>9999999999.99){iq_json(['error'=>'Invalid monetary value.'],422);}else{$minor=(int)round((float)$v*100);}$sets[]=$column.'=?';$params[]=$minor;}}
 if(array_key_exists('currency',$data)){ $currency=strtoupper((string)$data['currency']);if(!preg_match('/^[A-Z]{3}$/',$currency))iq_json(['error'=>'Invalid currency code.'],422);$sets[]='purchase_currency=?';$params[]=$currency;$sets[]='value_currency=?';$params[]=$currency;}
 if(!$sets)iq_json(['error'=>'No editable fields were supplied.'],422);
 $sets[]='updated_at=CURRENT_TIMESTAMP';$params[]=$id;
