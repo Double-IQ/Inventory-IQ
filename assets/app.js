@@ -10,6 +10,28 @@ function treeOptions(items,emptyLabel){return '<option value="">'+emptyLabel+'</
 function renderOrganisationTree(kind){const items=organisation[kind];const target=$(kind==='categories'?'categoryTree':kind==='folders'?'folderTree':'locationTree');target.innerHTML=items.map(x=>'<div class="organisation-node" data-node-id="'+x.id+'" data-kind="'+kind+'" style="--depth:'+Math.min(Number(x.depth||0),8)+'"><span class="tree-branch">'+(Number(x.depth||0)?'↳':'•')+'</span><span class="organisation-node-name">'+escapeHtml(x.name)+'</span><span class="organisation-node-actions"><button type="button" class="node-edit" data-id="'+x.id+'" data-kind="'+kind+'" aria-label="Edit '+escapeHtml(x.name)+'">Edit</button><button type="button" class="node-delete" data-id="'+x.id+'" data-kind="'+kind+'" aria-label="Delete '+escapeHtml(x.name)+'">×</button></span></div>').join('')||'<small class="muted">Nothing added yet.</small>';const parentOptions=treeOptions(items,'Top-level '+(kind==='categories'?'category':kind==='folders'?'folder':'location'));document.querySelectorAll('.organisation-form[data-kind="'+kind+'"] select[name="parent_id"]').forEach(select=>{const previous=select.value;select.innerHTML=parentOptions;if(items.some(x=>String(x.id)===previous))select.value=previous;});}
 function beginOrganisationEdit(kind,id){const node=document.querySelector('.organisation-node[data-kind="'+kind+'"][data-node-id="'+id+'"]');const item=organisation[kind].find(x=>String(x.id)===String(id));if(!node||!item)return;const choices=organisation[kind].filter(x=>String(x.id)!==String(id)&&!x.path.startsWith(item.path+' / '));node.innerHTML='<form class="organisation-edit-form" data-kind="'+kind+'" data-id="'+id+'"><input name="name" maxlength="100" required aria-label="Entry name" value="'+escapeHtml(item.name)+'"><select name="parent_id" aria-label="Move under"><option value="">Top level</option>'+choices.map(x=>'<option value="'+x.id+'" '+(String(x.id)===String(item.parent_id||'')?'selected':'')+'>'+'　'.repeat(Number(x.depth||0))+escapeHtml(x.name)+'</option>').join('')+'</select><button type="submit" class="node-save">Save</button><button type="button" class="node-cancel">Cancel</button></form>';}
 async function saveOrganisationEdit(form){const kind=form.dataset.kind,id=form.dataset.id;const fields=new FormData(form);await api('/api/organise.php?kind='+kind,{method:'PATCH',body:JSON.stringify({id,name:String(fields.get('name')||'').trim(),parent_id:fields.get('parent_id')||null})});await loadOrganisation();}
+async function loadOrganisation(){
+ const kinds=['categories','folders','locations'];
+ const results=await Promise.all(kinds.map(async kind=>{
+  const data=await api('/api/organise.php?kind='+encodeURIComponent(kind));
+  if(!Array.isArray(data.items))throw new Error('The '+kind+' list returned an invalid response.');
+  return [kind,data.items];
+ }));
+ for(const [kind,items] of results)organisation[kind]=items;
+ for(const kind of kinds)renderOrganisationTree(kind);
+ const selectors=[
+  ['categorySelect','categories','Uncategorised'],
+  ['folderSelect','folders','No folder'],
+  ['locationSelect','locations','Not specified']
+ ];
+ for(const [id,kind,label] of selectors){
+  const select=$(id);
+  if(!select)continue;
+  const previous=select.value;
+  select.innerHTML=treeOptions(organisation[kind],label);
+  if(organisation[kind].some(item=>String(item.id)===previous))select.value=previous;
+ }
+}
 function renderItems(items){const list=$('inventoryList');$('itemCount').textContent=items.length+' item'+(items.length===1?'':'s');if(!items.length){list.innerHTML='<div class="empty-state"><span>▤</span><strong>No matching possessions</strong><p>Try another search or add a new item.</p><button class="primary-button" id="emptyAddButton">＋ Add an item</button></div>';return;}
 list.innerHTML=items.map(item=>'<article class="item-row" data-edit-id="'+item.id+'"><div class="item-thumb">▤</div><div class="item-main"><strong>'+escapeHtml(item.name)+'</strong><small>'+escapeHtml([item.brand,item.model].filter(Boolean).join(' · ')||item.description||'Personal possession')+'</small><div class="item-meta"><span>'+escapeHtml(item.category_name||'Uncategorised')+'</span><span>⌖ '+escapeHtml(item.location_name||'No location')+'</span>'+(item.folder_name?'<span>▣ '+escapeHtml(item.folder_name)+'</span>':'')+'<span>Qty '+escapeHtml(item.quantity)+'</span></div></div><div class="item-value">'+(item.estimated_value_minor!==null?money(item.estimated_value_minor,item.value_currency||'ZAR'):'<span class="muted">No value</span>')+'<small>ESTIMATED VALUE</small></div><button class="icon-button edit-item" data-id="'+item.id+'" aria-label="Edit '+escapeHtml(item.name)+'" title="Edit item">✎</button><button class="icon-button archive-item" data-id="'+item.id+'" aria-label="Archive '+escapeHtml(item.name)+'" title="Archive item">⋯</button></article>').join('');}
 let allItems=[];
