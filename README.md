@@ -63,6 +63,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] First-run owner setup and sign-in/sign-out.
 - [x] Session cookie protections, password hashing and CSRF checks for authenticated writes, including first-run setup and sign-in.
 - [x] Strict PHP session mode, cookie-only sessions and disabled transparent session IDs.
+- [x] Logout expires the session cookie while preserving its configured path, domain, Secure, HttpOnly and SameSite attributes.
 - [x] Atomic first-run owner creation: SQLite write lock and a second setup-complete check prevent concurrent owner-account creation.
 - [x] SQLite schema/bootstrap and default personal categories.
 - [x] cPanel deployment notes and private storage protection.
