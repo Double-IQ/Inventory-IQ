@@ -77,7 +77,7 @@ function iq_update_allowed(string $path): bool
     }
     return in_array($path, [
         'index.php', 'login.php', 'setup.php', 'manifest.json', 'sw.js',
-        'README.md', '.htaccess',
+        'README.md',
     ], true);
 }
 
@@ -123,6 +123,11 @@ try {
     }
     if (!is_dir($dataDirectory) && !mkdir($dataDirectory, 0770, true) && !is_dir($dataDirectory)) {
         throw new RuntimeException('The private data directory is not writable.');
+    }
+    $updateLock = fopen(rtrim($dataDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . '.update.lock', 'c');
+    if ($updateLock === false || !flock($updateLock, LOCK_EX | LOCK_NB)) {
+        if (is_resource($updateLock)) fclose($updateLock);
+        throw new RuntimeException('Another application update is already running. Wait for it to finish and try again.');
     }
 
     $work = rtrim($dataDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'update-' . bin2hex(random_bytes(8));
