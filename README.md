@@ -188,6 +188,7 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 
 ## Automatic releases and updates
 
+- [x] Current installed application version is displayed in the signed-in workspace after the release check.
 - [x] GitHub Actions publishes a versioned release automatically after PHP 8.4 syntax checks pass on pushes to `main`.
 - [x] Signed-in app checks GitHub for a newer release and displays an update notice with release notes link.
 - [x] Protected in-app installer stages approved application files and preserves private storage, SQLite data and uploaded media.
