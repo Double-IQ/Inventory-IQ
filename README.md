@@ -1,36 +1,163 @@
-# Inventory-IQ
+# Inventory-IQ — Project Tracker
 
-A personal possessions and home-inventory platform. The first edition is designed for private individuals; business inventory will be a separate future module built on shared platform services.
+**Product:** Personal possessions and household inventory  
+**Repository:** https://github.com/Double-IQ/Inventory-IQ  
+**Primary branch:** `main`  
+**Current target:** PHP 8.4 + SQLite + mobile-first PWA on cPanel
 
-## Product principles
+Inventory-IQ is being built as a private inventory platform for individuals and households. The first release is the **Personal Edition**. Business stock control, staff workflows and commercial reporting are explicitly deferred to a separate future Business module; they must not complicate the Personal Edition.
 
-- Personal inventory first: possessions, collections, household goods, tools and valuables.
-- Organise items by both category and physical location, with flexible nested folders.
-- Mobile-first PWA with an accessible desktop layout.
-- Reliable ownership records, documents, valuations and QR identification.
-- Privacy-first data handling, clear export paths and auditable changes.
-- Modular architecture so a future Business Edition does not complicate the Personal Edition.
+This file is the project source of truth for product scope, implementation status, known gaps and the next development steps. Update it whenever a feature is materially implemented, changed, tested or deferred.
 
-## Initial technology
+---
 
-- PHP 8.4 backend, compatible with conventional cPanel hosting.
-- SQLite database for the initial single-instance deployment.
-- Progressive Web App frontend (HTML, CSS and JavaScript).
-- Server-side document and image storage with strict upload validation.
-- API boundaries kept separate from presentation so services can evolve independently.
+## 1. Product goals
 
-## Initial delivery plan
+Help a person keep a useful, searchable record of what they own, where it is stored, what it is worth and which records belong with it.
 
-1. Application shell, navigation, responsive dashboard and health endpoint.
-2. Inventory items, categories, nested folders and physical locations.
-3. Item photos, purchase details, valuations and documents.
-4. QR labels, search, filters and item history.
-5. Export, backups, offline-safe behaviour and synchronisation hardening.
+Core use cases:
+- Catalogue household possessions, electronics, tools, equipment, valuables and collections.
+- Organise possessions by category and physical location (for example: Home → Garage → Shelving).
+- Attach photographs, receipts, manuals, certificates and other records.
+- Keep purchase details, warranty dates and estimated values.
+- Identify an item quickly using a QR label.
+- Produce useful household and insurance records.
+- Keep private data secure and make backups/exports possible.
 
-## Development status
+## 2. Product principles
 
-The repository now includes the responsive dashboard, first-run owner setup, sign-in/sign-out, SQLite persistence, personal item create/read/update/archive APIs, category creation, nested physical locations, private item photo upload/view/delete, printable QR labels that reopen the matching item after sign-in, and live dashboard totals. Receipt/document uploads, detailed reporting, and offline write synchronisation remain future work. The current code has not yet been deployed or runtime-tested on cPanel. No demo dashboard figures should be mistaken for real user inventory.
+- Personal inventory first; no business inventory features in this release.
+- Mobile-first PWA with a polished responsive desktop layout.
+- Dark navy visual foundation with restrained blue/green accents.
+- Private-by-default data and authenticated access to records and uploads.
+- No fake inventory totals or demo data presented as real user data.
+- Modular PHP APIs and clear separation between UI, application logic and storage.
+- cPanel-friendly deployment; do not assume shell/terminal access.
+- Prefer individual repository files and clear deployment instructions.
 
-## Deployment
+## 3. Technology and architecture
 
-The first deployment target is PHP 8.4 with PDO SQLite enabled. Configure writable storage outside the public web root where hosting permits. Never commit production credentials, user data, database files or uploaded documents.
+| Area | Current direction |
+|---|---|
+| Frontend | HTML, CSS, JavaScript PWA |
+| Backend | PHP (target PHP 8.4) |
+| Database | SQLite through PDO |
+| Hosting | Apache/cPanel |
+| Authentication | PHP sessions, password hashing, CSRF protection |
+| File storage | Private server-side storage; `INVENTORY_IQ_DATA_DIR` supported by upload code |
+| Future account model | Household-aware ownership and permissions, designed before multi-user rollout |
+
+The current database and API are an initial single-owner implementation. Do not describe the application as multi-user or household-sharing capable until ownership scoping and permissions have been implemented and tested.
+
+---
+
+## 4. Current implementation status
+
+Status key: **Done in code** = repository implementation exists; **Partial** = foundation exists but user-facing workflow is incomplete; **Not started** = no complete implementation yet; **Needs testing** = must be verified in a real PHP/SQLite deployment.
+
+### Application foundation
+- [x] Responsive dashboard and navigation shell.
+- [x] PWA manifest and service worker foundation.
+- [x] PHP/SQLite health endpoint.
+- [x] First-run owner setup and sign-in/sign-out.
+- [x] Session cookie protections, password hashing and CSRF checks for authenticated writes.
+- [x] SQLite schema/bootstrap and default personal categories.
+- [x] cPanel deployment notes and private storage protection.
+- [ ] **Needs testing:** deploy on the target cPanel/PHP 8.4 environment and verify all setup/login/database flows.
+- [ ] **Needs review:** harden setup/login CSRF handling and complete security review.
+
+### Inventory records
+- [x] Create, list, edit and archive personal items.
+- [x] Item fields for category, location, brand, model, serial number, barcode, condition, quantity, purchase date, warranty date, purchase price, estimated value and description.
+- [x] Dashboard item count and estimated-value summary.
+- [x] Item event history foundation.
+- [ ] **Needs testing:** validate all CRUD paths, input validation, error handling and persistence on cPanel.
+- [ ] **Planned:** richer item detail view, filters, sorting and pagination beyond the current loaded list.
+
+### Organisation
+- [x] Personal categories and category hierarchy in the database.
+- [x] Physical locations with parent/child hierarchy and tree-list API.
+- [x] Create categories and locations from the inventory workflow.
+- [ ] **Partial:** nested physical locations are represented by the API, but the current item form does not yet provide a complete parent-location management experience.
+- [ ] **Not complete:** folder hierarchy is present in the schema/API foundation but needs full user-facing management and item assignment.
+- [ ] **Planned:** dedicated category/folder/location management screens, rename/move/delete rules and hierarchy validation.
+
+### Item photographs and QR labels
+- [x] Multiple item photographs per item.
+- [x] JPEG, PNG, WebP and GIF validation; 8 MB per-photo limit and image dimension checks.
+- [x] Private image storage and authenticated image serving.
+- [x] Remove photographs and record photo events.
+- [x] QR code generation in the item editor, encoding the item's UUID-based link.
+- [x] Print-label workflow is present in the interface.
+- [ ] **Needs testing:** upload, display, delete, permissions, storage paths and QR scanning/printing on iOS and desktop.
+- [ ] **Planned:** improve photo captions/order and provide a polished printable label sheet.
+
+### Documents, warranties, valuations and reports
+- [ ] Receipt/manual/certificate/document upload and secure viewing.
+- [ ] Warranty overview and expiry reminders.
+- [ ] Valuation history and value-change tracking.
+- [ ] Insurance-ready household inventory report.
+- [ ] PDF/CSV export.
+- [ ] Document backup/restore workflow.
+
+### Search, offline and household access
+- [x] Basic inventory search interface/foundation.
+- [ ] Server-side search, filters and pagination for larger inventories.
+- [ ] Offline read support with clear stale-data behaviour.
+- [ ] Safe offline write queue and conflict handling.
+- [ ] Exportable backup and tested restore process.
+- [ ] Household members, invitations, roles and per-record ownership permissions.
+- [ ] Cross-device synchronisation.
+
+### Future enhancements
+- [ ] AI-assisted item identification from photographs (optional, user-confirmed suggestions).
+- [ ] Barcode scanning and lookup.
+- [ ] Maintenance/service history and reminders.
+- [ ] Depreciation and insurance valuation tools.
+- [ ] Multi-currency support where useful.
+
+---
+
+## 5. Next development sequence
+
+Work through these in order; update the checkboxes only when code exists and mark testing separately.
+
+1. **Complete organisation UX:** dedicated nested location and folder management, parent selection, item assignment and safe move/rename behaviour.
+2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
+3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
+4. **Documents module:** private uploads for receipts, manuals and certificates, linked to inventory items.
+5. **Warranties and valuations:** overview screens, expiry indicators/reminders and valuation history.
+6. **Reports and exports:** insurance-ready report, CSV/PDF export and backup/restore.
+7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
+8. **Household support:** introduce account/household ownership scoping and roles only after the single-owner model is stable.
+9. **Release hardening:** accessibility, performance, responsive testing, security review, deployment checklist and recovery testing.
+
+## 6. Known limitations and risks
+
+- The repository has not yet been confirmed as deployed and runtime-tested on the target cPanel host.
+- Current installation is single-owner. Existing item/category/location/document records are not yet fully scoped to household ownership.
+- Some navigation destinations are placeholders, not completed modules.
+- Folder management is not yet a complete user-facing feature.
+- The item editor's quick category/location creation is a basic workflow and needs UX refinement.
+- Photo and QR features exist in code but still require end-to-end runtime/device testing.
+- Offline support is not a complete synchronised editing system.
+- Backups and restore must be implemented and tested before relying on the application for important household records.
+
+## 7. Definition of done
+
+A feature is not considered complete merely because a file or endpoint has been added. Before marking it fully done:
+1. Confirm the code path exists and is connected to the interface.
+2. Validate permissions and input handling.
+3. Test success, failure and edge cases on the target PHP/SQLite environment.
+4. Test the mobile layout and relevant iOS PWA behaviour.
+5. Update this tracker and deployment/test notes.
+6. Never claim deployment or runtime verification unless it actually happened.
+
+## 8. Deployment notes
+
+See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with PDO SQLite and HTTPS. Store the database and uploads outside the public web root where the host permits. Keep independent off-server backups. Never commit production data, credentials or uploaded files.
+
+---
+
+**Last tracker review:** 7 December 2026  
+**Current stage:** Core inventory foundation implemented in code; organisation UX, end-to-end testing and supporting modules remain.
