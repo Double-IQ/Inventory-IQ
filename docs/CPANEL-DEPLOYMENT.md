@@ -62,7 +62,7 @@ Restore replaces the current database and uploaded files, including the user acc
 
 Every push to the `main` branch first runs the PHP 8.4 syntax check. If it passes, GitHub Actions publishes a versioned release automatically (`v0.1.<run-number>`). Pull requests run the syntax check but do not publish releases.
 
-When a signed-in user opens Inventory-IQ, the application checks the latest public GitHub release. If a newer version exists, an update panel appears with the release version, a link to release notes and **Install Update**.
+When a signed-in user opens Inventory-IQ, the application checks the latest public GitHub release and displays the installed version in the top bar. If a newer version exists, an update panel appears with the release version, a link to release notes and **Install Update**.
 
 The updater requires PHP cURL and ZIP extensions, outbound HTTPS access to GitHub, and writable private storage. It downloads the latest release archive, stages only approved application paths, preserves the private storage directory (including the SQLite database and uploaded photos/documents), and keeps rollback copies of replaced application files until installation succeeds. It records the installed version in the private data directory. The updater endpoint requires an authenticated session and CSRF token.
 
