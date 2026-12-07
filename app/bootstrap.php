@@ -66,5 +66,5 @@ function iq_text(mixed $value, int $max = 500): ?string
     if (!is_string($value) && !is_numeric($value)) return null;
     $value = trim((string)$value);
     if ($value === '') return null;
-    return mb_substr($value, 0, $max);
+    return function_exists('mb_substr') ? mb_substr($value, 0, $max) : substr($value, 0, $max);
 }
