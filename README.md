@@ -107,7 +107,11 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Warranty status, end date and days remaining/overdue shown per item; edit action opens the linked item record.
 - [ ] **Needs testing:** verify date-boundary behaviour, timezone expectations and warranty list/edit flows on PHP/SQLite and iOS.
 - [ ] **Planned:** configurable reminder windows and push/email notifications (not implemented yet).
-- [ ] Valuation history and value-change tracking.
+- [x] Valuation history storage linked to inventory items, including dated values, currency and optional notes.
+- [x] Automatically record the initial estimate when an item is created and subsequent estimate/currency changes from the item editor.
+- [x] Manual dated valuation entries update the item's current estimated value and appear in its history.
+- [x] Valuation timeline shows value differences and percentage changes against the previous recorded valuation in the same currency.
+- [ ] **Needs testing:** verify valuation history migrations, create/edit/manual entry flows, date handling and currency display on PHP/SQLite and iOS.
 - [ ] Insurance-ready household inventory report.
 - [ ] PDF/CSV export.
 - [ ] Document backup/restore workflow.
@@ -138,8 +142,8 @@ Work through these in order; update the checkboxes only when code exists and mar
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
 3. **Security and data integrity pass:** CSRF coverage, validation, database constraints, file deletion consistency, error handling and session behaviour.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
-5. **Valuations:** valuation history and value-change tracking; warranty overview is implemented in code and now needs runtime/device testing.
-6. **Reports and exports:** insurance-ready report, CSV/PDF export and backup/restore.
+5. **Valuations:** history and value-change tracking are implemented in code; verify migrations, recording and mobile display on the target deployment. Warranty overview is implemented in code and also needs runtime/device testing.
+6. **Reports and exports:** insurance-ready household report, CSV/PDF export and backup/restore.
 7. **Offline and sync:** cache only safe app-shell assets; add offline reads and a deliberate conflict-aware write queue.
 8. **Household support:** introduce account/household ownership scoping and roles only after the single-owner model is stable.
 9. **Release hardening:** accessibility, performance, responsive testing, security review, deployment checklist and recovery testing.
@@ -172,4 +176,4 @@ See [docs/CPANEL-DEPLOYMENT.md](docs/CPANEL-DEPLOYMENT.md). Target PHP 8.4 with 
 ---
 
 **Last tracker review:** 7 December 2026  
-**Current stage:** Core inventory, nested organisation management, private document workflows and an initial warranty centre implemented in code; end-to-end testing, valuation history and supporting modules remain.
+**Current stage:** Core inventory, nested organisation management, private document workflows, warranty tracking and valuation history implemented in code; end-to-end testing and reports/exports remain.
