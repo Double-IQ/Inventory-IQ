@@ -6,7 +6,11 @@ $db = inventory_iq_database();
 iq_require_user();
 
 $dataDirectory = getenv('INVENTORY_IQ_DATA_DIR') ?: dirname(__DIR__) . '/storage';
-$photoDirectory = rtrim($dataDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . 'photos';
+$uploadsDirectory = rtrim($dataDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'uploads';
+$photoDirectory = $uploadsDirectory . DIRECTORY_SEPARATOR . 'photos';
+if (is_link($uploadsDirectory) || is_link($photoDirectory)) {
+    iq_json(['error' => 'Photo storage must not use symbolic-link directories.'], 500);
+}
 $maxBytes = 8 * 1024 * 1024;
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
