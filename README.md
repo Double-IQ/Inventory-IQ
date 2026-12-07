@@ -81,6 +81,8 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Dashboard item count and estimated-value summary.
 - [x] Item event history foundation.
 - [x] API validation rejects malformed calendar dates, invalid category/folder/location references, non-finite or out-of-range quantities and invalid monetary amounts.
+- [x] Inventory search escapes SQL LIKE wildcard characters so `%` and `_` are searched literally rather than broadening results.
+- [x] Valuation history rejects malformed item filters instead of silently returning the unfiltered history.
 - [x] Item creation/edit/archive, linked valuation history and item-event writes commit or roll back together.
 - [ ] **Needs testing:** validate all CRUD paths, input validation, error handling and persistence on cPanel.
 - [ ] **Planned:** richer item detail view, filters, sorting and pagination beyond the current loaded list.
@@ -161,7 +163,7 @@ Work through these in order; update the checkboxes only when code exists and mar
 
 1. **Complete organisation management:** code for create, rename, move and guarded deletion is implemented; verify all paths on the target PHP/SQLite deployment.
 2. **Finish photo/QR workflows:** verify uploads and private delivery; test QR links and printable labels on mobile and desktop; polish label layout.
-3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup, database-backed failed-login throttling, stricter item API validation and cycle-safe organisation tree reads are implemented. Remaining review: proxy-aware throttling, cross-field reference consistency, restore/update failure paths, orphan-file handling, error handling and session behaviour. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
+3. **Security and data integrity pass:** setup/login CSRF enforcement, strict session configuration, atomic first-run setup, database-backed failed-login throttling, stricter item API validation and cycle-safe organisation tree reads are implemented. Remaining review: proxy-aware throttling, cross-field reference consistency, restore/update failure paths, orphan-file handling, error handling and session behaviour. Inventory LIKE escaping and valuation filter validation have been tightened in the latest review. PHP 8.4 syntax lint is automated; behavioural/security tests remain.
 4. **Documents module:** core private upload/download/delete and library UI implemented; verify on target deployment, then add previews and multi-file upload.
 5. **Warranties, valuations and maintenance:** tracking workflows are implemented in code; verify migrations, recording, date handling and mobile display on the target deployment.
 6. **Reports and exports:** household/insurance report, CSV and print-to-PDF implemented in code; authenticated full backup export and validated restore workflow are implemented in code; end-to-end cPanel testing remains outstanding.
