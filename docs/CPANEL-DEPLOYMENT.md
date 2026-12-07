@@ -30,7 +30,7 @@
 
 This is an initial single-owner personal deployment. Do not expose the SQLite database, uploaded files, environment files or backups publicly. Keep off-server backups. The health endpoint reports runtime capabilities and is not a full security audit.
 
-The current build does not yet include item photo/document upload, QR label printing, household sharing, or full offline write synchronisation.
+The current repository includes item photo upload/removal and QR label generation/printing in code. These workflows still require end-to-end verification on the target cPanel host and mobile devices. Receipt/document uploads, household sharing and full offline write synchronisation are not yet complete.
 
 
 ## Photo upload limits
