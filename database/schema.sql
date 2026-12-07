@@ -89,3 +89,12 @@ CREATE TABLE IF NOT EXISTS item_events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_item_events_item_date ON item_events(item_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  password_hash TEXT NOT NULL,
+  display_name TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  last_login_at TEXT NULL
+);
