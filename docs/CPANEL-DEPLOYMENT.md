@@ -12,8 +12,8 @@
 
 ## Initial deployment
 
-1. In cPanel, create the subdomain `inventory.bichet.co.za` and set its document root to the Inventory-IQ application directory. Confirm the DNS record points to this hosting account and issue/enable an SSL certificate before signing in.
-2. Upload or deploy the repository contents to that document root.
+1. In cPanel, create the subdomain `inventory.bichet.co.za` and set its document root to a dedicated Inventory-IQ folder. Confirm the DNS record points to this hosting account and issue/enable an SSL certificate before signing in.
+2. In GitHub, open the repository, choose **Code → Download ZIP**, then upload that ZIP using cPanel File Manager and extract its contents into the subdomain document root. Ensure the actual `index.php`, `setup.php`, `api/` and `assets/` entries sit directly in the document root, not inside an extra nested repository folder.
 3. Select PHP 8.4 in cPanel MultiPHP Manager.
 4. Confirm PDO_SQLite is enabled in PHP extensions.
 5. Ensure the storage directory is writable by the PHP process (typically 0750/0770 depending on host ownership).
@@ -33,7 +33,7 @@
 
 This is an initial single-owner personal deployment. Do not expose the SQLite database, uploaded files, environment files or backups publicly. Keep off-server backups. The health endpoint reports runtime capabilities and is not a full security audit.
 
-The current repository includes item photo upload/removal and QR label generation/printing in code. These workflows still require end-to-end verification on the target cPanel host and mobile devices. Receipt/document uploads, household sharing and full offline write synchronisation are not yet complete.
+The current repository includes item photo upload/removal, QR label generation/printing, private receipt/document upload/download/delete, warranties, valuation history, reports and full backup/restore workflows in code. These workflows still require end-to-end verification on the target cPanel host and mobile devices. Household sharing and full offline write synchronisation are not yet implemented.
 
 
 ## Photo upload limits
