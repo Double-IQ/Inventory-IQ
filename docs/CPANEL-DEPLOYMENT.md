@@ -67,3 +67,8 @@ When a signed-in user opens Inventory-IQ, the application checks the latest publ
 The updater requires PHP cURL and ZIP extensions, outbound HTTPS access to GitHub, and writable private storage. It downloads the latest release archive, stages only approved application paths, preserves the private storage directory (including the SQLite database and uploaded photos/documents), and keeps rollback copies of replaced application files until installation succeeds. It serializes installations with a private lock file and deliberately does not replace the root `.htaccess`, so hosting-specific rules are preserved. It records the installed version in the private data directory. The updater endpoint requires an authenticated session and CSRF token.
 
 Configure/confirm `curl` and `zip` in cPanel MultiPHP INI Editor / Select PHP Version before relying on in-app updates. Keep a separate full backup before updates. The first release will be offered as an update to installations that do not yet have an installed-version marker. This updater and its rollback behavior still require end-to-end testing on the target cPanel host before production use.
+
+
+## Maintenance and service history
+
+The Maintenance workspace records repairs, routine servicing, inspections, cleaning, upgrades and other work against active inventory items. Each entry can include a service date, provider/technician, optional cost and currency, notes, and an optional next-due date. The overview counts records, upcoming dates within 30 days, and overdue dates. Entries are also added to the item's event history. The service-record table is created automatically by the normal SQLite schema bootstrap; no manual SQL migration is required for existing installations.
