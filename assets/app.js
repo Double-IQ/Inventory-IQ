@@ -57,7 +57,7 @@ function renderValuations(items=[]){
   let change='';
   if(older){const delta=Number(record.value_minor)-Number(older.value_minor);const pct=Number(older.value_minor)>0?(delta/Number(older.value_minor))*100:null;change='<span class="valuation-change '+(delta>0?'up':delta<0?'down':'same')+'">'+(delta>0?'+':'')+valuationMoney(delta,record.currency)+(pct===null?'':' ('+(pct>0?'+':'')+pct.toFixed(1)+'%)')+' since previous</span>';}
   return '<article class="valuation-row"><div class="valuation-icon">◇</div><div class="valuation-main"><strong>'+escapeHtml(record.item_name)+'</strong><small>'+escapeHtml([record.brand,record.model].filter(Boolean).join(' · ')||'Personal possession')+'</small><div class="valuation-meta"><span>'+escapeHtml(valuationDate(record.valuation_date))+'</span>'+(record.notes?'<span>'+escapeHtml(record.notes)+'</span>':'')+'</div></div><div class="valuation-amount"><strong>'+escapeHtml(valuationMoney(record.value_minor,record.currency))+'</strong>'+change+'</div></article>';
- }).join('')||'<div class="warranty-empty"><strong>No valuation history yet</strong><p>Record an estimate above or update an item's estimated value.</p></div>';
+ }).join('')||'<div class="warranty-empty"><strong>No valuation history yet</strong><p>Record an estimate above or update an item&#39;s estimated value.</p></div>';
 }
 async function loadValuations(){
  const data=await api('/api/valuations.php');valuationRecords=data.valuations||[];renderValuations(data.items||[]);
