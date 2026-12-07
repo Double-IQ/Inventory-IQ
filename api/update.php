@@ -194,7 +194,18 @@ try {
     try {
         foreach (array_keys($files) as $relative) {
             $source = $sourceRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
-            $target = dirname(__DIR__) . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            $targetRoot = dirname(__DIR__);
+            $target = $targetRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
+            $targetCursor = $targetRoot;
+            foreach (array_slice(explode('/', $relative), 0, -1) as $segment) {
+                $targetCursor .= DIRECTORY_SEPARATOR . $segment;
+                if (is_link($targetCursor)) {
+                    throw new RuntimeException('The application contains a symbolic-link directory; refusing to install through it.');
+                }
+            }
+            if (is_link($target)) {
+                throw new RuntimeException('The application contains a symbolic-link file; refusing to replace it.');
+            }
             if (!is_file($source) || is_link($source)) continue;
             $backup = $backupRoot . DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $relative);
             if (is_file($target)) {
