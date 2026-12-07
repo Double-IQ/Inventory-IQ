@@ -37,6 +37,9 @@ if ($action === 'setup') {
     } catch (PDOException $e) {
         iq_json(['error' => 'Unable to create the owner account.'], 409);
     }
+    $defaultCategories = ['Electronics','Furniture & household','Tools & equipment','Clothing & accessories','Valuables & jewellery','Collectibles','Sports & outdoors','Vehicles & parts','General possessions'];
+    $seed = $db->prepare('INSERT OR IGNORE INTO categories(name) VALUES(?)');
+    foreach ($defaultCategories as $categoryName) $seed->execute([$categoryName]);
     session_regenerate_id(true);
     $_SESSION['user_id'] = (int)$db->lastInsertId();
     $_SESSION['display_name'] = $name;
