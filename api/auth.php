@@ -1,0 +1,77 @@
+<?php
+declare(strict_types=1);
+require_once dirname(__DIR__) . '/app/bootstrap.php';
+
+$db = inventory_iq_database();
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+
+if ($method === 'GET') {
+    $configured = iq_setup_complete($db);
+    iq_json([
+        'configured' => $configured,
+        'authenticated' => !empty($_SESSION['user_id']),
+        'user' => !empty($_SESSION['user_id']) ? [
+            'id' => (int)$_SESSION['user_id'],
+            'name' => (string)($_SESSION['display_name'] ?? ''),
+            'email' => (string)($_SESSION['email'] ?? ''),
+        ] : null,
+        'csrf' => iq_csrf_token(),
+    ]);
+}
+
+$data = iq_body();
+if ($method !== 'POST') iq_json(['error' => 'Method not allowed.'], 405);
+$action = (string)($data['action'] ?? '');
+
+if ($action === 'setup') {
+    if (iq_setup_complete($db)) iq_json(['error' => 'Initial setup has already been completed.'], 409);
+    $name = iq_text($data['name'] ?? null, 80);
+    $email = filter_var((string)($data['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $password = (string)($data['password'] ?? '');
+    if (!$name || !$email || strlen($password) < 12) {
+        iq_json(['error' => 'Enter your name, a valid email and a password of at least 12 characters.'], 422);
+    }
+    $stmt = $db->prepare('INSERT INTO users(email,password_hash,display_name) VALUES(?,?,?)');
+    try {
+        $stmt->execute([$email, password_hash($password, PASSWORD_DEFAULT), $name]);
+    } catch (PDOException $e) {
+        iq_json(['error' => 'Unable to create the owner account.'], 409);
+    }
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int)$db->lastInsertId();
+    $_SESSION['display_name'] = $name;
+    $_SESSION['email'] = $email;
+    iq_json(['ok' => true, 'csrf' => iq_csrf_token()]);
+}
+
+if ($action === 'login') {
+    if (!iq_setup_complete($db)) iq_json(['error' => 'Complete first-time setup first.'], 409);
+    $email = filter_var((string)($data['email'] ?? ''), FILTER_VALIDATE_EMAIL);
+    $password = (string)($data['password'] ?? '');
+    $stmt = $db->prepare('SELECT id,email,password_hash,display_name FROM users WHERE email = ?');
+    $stmt->execute([$email ?: '']);
+    $user = $stmt->fetch();
+    if (!$user || !password_verify($password, $user['password_hash'])) {
+        usleep(350000);
+        iq_json(['error' => 'Email or password is incorrect.'], 401);
+    }
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = (int)$user['id'];
+    $_SESSION['display_name'] = $user['display_name'];
+    $_SESSION['email'] = $user['email'];
+    $db->prepare('UPDATE users SET last_login_at = CURRENT_TIMESTAMP WHERE id = ?')->execute([$user['id']]);
+    iq_json(['ok' => true, 'csrf' => iq_csrf_token()]);
+}
+
+if ($action === 'logout') {
+    iq_require_csrf();
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000, $params['path'], '', $params['secure'], $params['httponly']);
+    }
+    session_destroy();
+    iq_json(['ok' => true]);
+}
+
+iq_json(['error' => 'Unknown authentication action.'], 400);
