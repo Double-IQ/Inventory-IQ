@@ -63,6 +63,12 @@ if ($method === 'POST') {
     foreach (['purchase_date','warranty_until'] as $field) {
         if (!$validDate($data[$field] ?? null)) iq_json(['error' => 'Enter dates in YYYY-MM-DD format.'], 422);
     }
+    foreach (['purchase_price','estimated_value'] as $field) {
+        $value = $data[$field] ?? null;
+        if ($value !== null && $value !== '' && (!is_numeric($value) || !is_finite((float)$value) || (float)$value < 0 || (float)$value > 9999999999.99)) {
+            iq_json(['error' => 'Enter a valid non-negative monetary amount.'], 422);
+        }
+    }
     $money = static function(mixed $value): ?int {
         if ($value === null || $value === '') return null;
         if (!is_numeric($value) || !is_finite((float)$value) || (float)$value < 0 || (float)$value > 9999999999.99) return null;
