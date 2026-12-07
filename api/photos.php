@@ -5,7 +5,7 @@ require_once dirname(__DIR__) . '/app/bootstrap.php';
 $db = inventory_iq_database();
 iq_require_user();
 
-$dataDirectory = getenv('INVENTORY_IQ_DATA_DIR') ?: dirname(__DIR__) . '/storage';
+$dataDirectory = inventory_iq_data_directory();
 $uploadsDirectory = rtrim($dataDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'uploads';
 $photoDirectory = $uploadsDirectory . DIRECTORY_SEPARATOR . 'photos';
 if (is_link($uploadsDirectory) || is_link($photoDirectory)) {
