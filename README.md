@@ -94,7 +94,7 @@ Status key: **Done in code** = repository implementation exists; **Partial** = f
 - [x] Duplicate-name protection when creating, renaming or moving entries.
 - [x] Hierarchy validation prevents self-parenting and moving a node into its own descendants.
 - [x] Safe deletion blocks entries with child nodes or assigned inventory items; no dependent possessions are cascade-deleted.
-- [x] Recursive hierarchy reads stop if damaged/restored data contains a parent cycle, preventing an unbounded recursive query.
+- [x] Recursive hierarchy reads and move-validation queries stop safely if damaged/restored data contains a parent cycle.
 - [ ] **Needs testing:** exercise create, rename, move and blocked/successful deletion on PHP/SQLite, including mobile layout.
 
 ### Item photographs and QR labels
