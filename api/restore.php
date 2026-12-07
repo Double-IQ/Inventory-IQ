@@ -157,7 +157,13 @@ try {
         @rmdir($path);
     };
     $removeTree($workspace);
-    iq_json(['ok' => true, 'message' => 'Inventory-IQ was restored successfully. Reload the app to use the restored inventory.']);
+    // The restored backup may contain a different owner account. Invalidate the
+    // pre-restore session so the browser must authenticate against restored data.
+    $_SESSION = [];
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
+    }
+    iq_json(['ok' => true, 'message' => 'Inventory-IQ was restored successfully. Please sign in again to use the restored inventory.']);
 } catch (Throwable $error) {
     $rollbackOk = true;
     if ($newUploadsInstalled && is_dir($uploadsPath) && !@rename($uploadsPath, $workspace . DIRECTORY_SEPARATOR . 'failed-uploads')) $rollbackOk = false;
